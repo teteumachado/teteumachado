@@ -15,7 +15,6 @@ const url =
 
 export default defineConfig({
   schema: './packages/database/source/schemas/index.ts',
-  out: './packages/database/source/migrations',
   dialect: 'postgresql',
   dbCredentials: {
     url,

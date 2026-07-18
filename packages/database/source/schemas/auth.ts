@@ -7,6 +7,9 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  systemRole: text('system_role', { enum: ['OWNER', 'ADMIN', 'USER'] })
+    .default('USER')
+    .notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at')
     .defaultNow()
@@ -73,9 +76,12 @@ export const verification = pgTable(
   (table) => [index('verification_identifier_idx').on(table.identifier)]
 )
 
+import { systemInvite } from './system-invite.js'
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  createdInvites: many(systemInvite),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({

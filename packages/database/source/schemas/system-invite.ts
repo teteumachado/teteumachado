@@ -2,20 +2,19 @@ import { relations } from 'drizzle-orm'
 import { pgTable, text, timestamp, integer, index } from 'drizzle-orm/pg-core'
 
 import { user } from './auth.js'
-import { project } from './project.js'
 
-export const projectInvite = pgTable(
-  'project_invite',
+export const systemInvite = pgTable(
+  'system_invite',
   {
     id: text('id').primaryKey(),
-    projectId: text('project_id')
-      .notNull()
-      .references(() => project.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
     createdBy: text('created_by')
       .notNull()
       .references(() => user.id),
     token: text('token').notNull().unique(),
-    role: text('role', { enum: ['admin', 'editor', 'viewer'] }).notNull(),
+    role: text('role', { enum: ['OWNER', 'ADMIN', 'USER'] })
+      .default('USER')
+      .notNull(),
     maxUses: integer('max_uses').default(0).notNull(),
     useCount: integer('use_count').default(0).notNull(),
     expiresAt: timestamp('expires_at'),
@@ -26,18 +25,14 @@ export const projectInvite = pgTable(
       .notNull(),
   },
   (table) => [
-    index('project_invite_projectId_idx').on(table.projectId),
-    index('project_invite_token_idx').on(table.token),
+    index('system_invite_created_by_idx').on(table.createdBy),
+    index('system_invite_token_idx').on(table.token),
   ]
 )
 
-export const projectInviteRelations = relations(projectInvite, ({ one }) => ({
-  project: one(project, {
-    fields: [projectInvite.projectId],
-    references: [project.id],
-  }),
+export const systemInviteRelations = relations(systemInvite, ({ one }) => ({
   creator: one(user, {
-    fields: [projectInvite.createdBy],
+    fields: [systemInvite.createdBy],
     references: [user.id],
   }),
 }))

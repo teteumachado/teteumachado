@@ -5,7 +5,10 @@ import { authPlugin } from './plugins/auth.js'
 
 const app = Fastify()
 
-await app.register(cors, { origin: env.CORS_ORIGIN })
+await app.register(cors, {
+  origin: env.CORS_ORIGIN,
+  credentials: true,
+})
 
 app.get('/health', async () => {
   return { status: 'ok' }

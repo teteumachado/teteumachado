@@ -7,7 +7,7 @@ import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
 import { toast } from 'sonner'
 import { IconMail, IconLock } from '@tabler/icons-react'
-import { authClient } from '@workspace/auth/client'
+import { authClient } from '@/lib/auth-client'
 
 const formSchema = z.object({
   email: z.string().email('Email must be valid.'),

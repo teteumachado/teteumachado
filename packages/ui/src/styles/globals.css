@@ -138,6 +138,33 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+@layer utilities {
+  .toast-success {
+    --toast-accent: oklch(0.6 0.18 150);
+  }
+  .toast-success [data-icon] {
+    color: oklch(0.6 0.18 150);
+  }
+
+  .toast-error {
+    --toast-accent: oklch(0.6 0.2 25);
+  }
+  .toast-error [data-icon] {
+    color: oklch(0.6 0.2 25);
+  }
+
+  .toast-info {
+    --toast-accent: oklch(0.6 0.15 250);
+  }
+  .toast-info [data-icon] {
+    color: oklch(0.6 0.15 250);
+  }
+
+  [data-sonner-toast] {
+    border-left: 3px solid var(--toast-accent, transparent);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -1,8 +1,9 @@
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
+import swagger from '@fastify/swagger'
+import swaggerUi from '@fastify/swagger-ui'
 import { env } from '@config'
 import { authPlugin } from './plugins/auth.js'
-import { swaggerPlugin } from './plugins/swagger.js'
 import { rateLimitPlugin } from './plugins/rate-limit.js'
 
 const app = Fastify()
@@ -14,7 +15,19 @@ await app.register(cors, {
   credentials: true,
 })
 
-await app.register(swaggerPlugin)
+await app.register(swagger, {
+  openapi: {
+    info: {
+      title: 'teteumachado API',
+      description: 'Personal portfolio API',
+      version: '1.0.0',
+    },
+  },
+})
+
+await app.register(swaggerUi, {
+  routePrefix: '/docs',
+})
 
 app.get('/health', {
   schema: {

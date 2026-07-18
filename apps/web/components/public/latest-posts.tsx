@@ -49,7 +49,11 @@ export const LatestPosts = ({ posts }: Props) => {
             key={post.slug}
             variants={{
               hidden: { opacity: 0, y: 12 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+              visible: {
+                opacity: 1,
+                y: 0,
+                transition: { duration: 0.4, ease: 'easeOut' },
+              },
             }}
           >
             <Link key={post.slug} href={`/blog/${post.slug}`}>
@@ -66,7 +70,11 @@ export const LatestPosts = ({ posts }: Props) => {
         <motion.div
           variants={{
             hidden: { opacity: 0, y: 12 },
-            visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.4, ease: 'easeOut' },
+            },
           }}
         >
           <Link

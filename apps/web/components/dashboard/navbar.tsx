@@ -1,0 +1,103 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from '@/i18n/navigation'
+import { authClient } from '@/lib/auth-client'
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@workspace/ui/components/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@workspace/ui/components/dropdown-menu'
+import { IconLogout, IconSettings } from '@tabler/icons-react'
+import { toast } from 'sonner'
+
+export function Navbar() {
+  const router = useRouter()
+  const { data: session } = authClient.useSession()
+  const user = session?.user
+
+  const handleSignOut = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push('/login')
+        },
+        onError: (error) => {
+          toast.error(error.error.message)
+        },
+      },
+    })
+  }
+
+  return (
+    <header className="flex h-14 items-center justify-between border-b px-4 lg:px-6">
+      <Link href="/" className="text-base font-semibold tracking-tight">
+        Dashboard
+      </Link>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger className="flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium outline-hidden transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-muted">
+          <Avatar size="sm">
+            <AvatarImage
+              src={user?.image ?? undefined}
+              alt={user?.name ?? 'User avatar'}
+            />
+            <AvatarFallback>{user?.name?.[0] ?? 'U'}</AvatarFallback>
+          </Avatar>
+          <div className="hidden text-left md:block">
+            <p className="text-sm leading-tight font-medium">
+              {user?.name ?? 'User'}
+            </p>
+            <p className="text-xs leading-tight text-muted-foreground">
+              {user?.email}
+            </p>
+          </div>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="min-w-56" align="end" sideOffset={4}>
+          <DropdownMenuLabel className="p-0 font-normal">
+            <div className="flex items-center gap-2 px-1.5 py-1.5">
+              <Avatar size="sm">
+                <AvatarImage
+                  src={user?.image ?? undefined}
+                  alt={user?.name ?? 'User avatar'}
+                />
+                <AvatarFallback>{user?.name?.[0] ?? 'U'}</AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">
+                  {user?.name ?? 'User'}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {user?.email}
+                </span>
+              </div>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              onClick={() => router.push('/dashboard/settings')}
+            >
+              <IconSettings className="size-4" />
+              Account
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={handleSignOut}>
+            <IconLogout className="size-4" />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </header>
+  )
+}

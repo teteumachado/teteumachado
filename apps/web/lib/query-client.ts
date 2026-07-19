@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 
-export const getQueryClient = () =>
-  new QueryClient({
+const makeQueryClient = () => {
+  return new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 30 * 1000,
@@ -9,3 +9,16 @@ export const getQueryClient = () =>
       },
     },
   })
+}
+
+let browserQueryClient: QueryClient | undefined
+
+export const getQueryClient = () => {
+  if (typeof window === 'undefined') {
+    return makeQueryClient()
+  }
+  if (!browserQueryClient) {
+    browserQueryClient = makeQueryClient()
+  }
+  return browserQueryClient
+}

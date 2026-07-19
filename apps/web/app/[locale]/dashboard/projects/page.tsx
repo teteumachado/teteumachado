@@ -1,5 +1,7 @@
+import { ProjectsList } from '@/components/projects/list'
+
 const ProjectsPage = () => {
-  return <h1>Projects</h1>
+  return <ProjectsList />
 }
 
 export default ProjectsPage

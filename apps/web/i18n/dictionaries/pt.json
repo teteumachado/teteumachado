@@ -47,5 +47,13 @@
       "success": "Login realizado com sucesso.",
       "error": "Email ou senha inválidos."
     }
+  },
+  "dashboard": {
+    "nav": {
+      "dashboard": "dashboard",
+      "projects": "projetos",
+      "blog": "blog",
+      "settings": "configurações"
+    }
   }
 }

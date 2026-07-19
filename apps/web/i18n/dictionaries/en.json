@@ -47,5 +47,13 @@
       "success": "Signed in successfully.",
       "error": "Invalid email or password."
     }
+  },
+  "dashboard": {
+    "nav": {
+      "dashboard": "dashboard",
+      "projects": "projects",
+      "blog": "blog",
+      "settings": "settings"
+    }
   }
 }

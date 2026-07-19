@@ -10,10 +10,14 @@
     "./articles": "./source/articles/index.ts",
     "./articles/pt": "./source/articles/pt/index.ts",
     "./articles/en": "./source/articles/en/index.ts",
-    "./articles/*": "./source/articles/*"
+    "./articles/*": "./source/articles/*",
+    "./schemas": "./source/schemas/index.ts"
   },
   "scripts": {
     "lint": "eslint"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",

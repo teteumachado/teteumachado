@@ -3,11 +3,11 @@ import { fromNodeHeaders } from 'better-auth/node'
 import { auth } from '@workspace/auth'
 import { z } from 'zod'
 
-import * as service from './service.js'
 import {
   createProjectSchema,
   projectResponseSchema,
-} from './schemas.js'
+} from '@workspace/transactional/schemas'
+import * as service from './service.js'
 
 const unauthorizedResponse = z.object({
   message: z.string(),

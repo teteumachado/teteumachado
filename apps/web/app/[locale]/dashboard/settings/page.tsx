@@ -1,5 +1,15 @@
-const SettingsPage = () => {
-  return <h1>Settings</h1>
-}
+import { useTranslations } from 'next-intl'
+import { ProfileForm } from '@/components/settings/profile-form'
 
-export default SettingsPage
+export default function SettingsPage() {
+  const t = useTranslations('settings.profile')
+
+  return (
+    <div className="max-w-md">
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight">
+        {t('title')}
+      </h1>
+      <ProfileForm />
+    </div>
+  )
+}

@@ -1,0 +1,85 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@workspace/ui/components/breadcrumb'
+
+const navMap = {
+  dashboard: { href: '/dashboard' },
+  projects: { href: '/dashboard/projects' },
+  blog: { href: '/dashboard/blog' },
+  settings: { href: '/dashboard/settings' },
+} as const
+
+const settingsChildren: Record<string, string> = {
+  profile: 'profile',
+}
+
+export function DashboardBreadcrumbs() {
+  const pathname = usePathname()
+  const t = useTranslations('dashboard.nav')
+  const tSettings = useTranslations('settings.sidebar')
+
+  const segments = pathname.split('/').filter(Boolean)
+
+  if (segments.length === 1) {
+    return (
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbPage>{t('dashboard')}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    )
+  }
+
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        {segments.flatMap((segment, index) => {
+          const isLast = index === segments.length - 1
+          const navEntry = navMap[segment as keyof typeof navMap]
+          const label = navEntry
+            ? t(segment as keyof typeof navMap)
+            : settingsChildren[segment]
+              ? tSettings(settingsChildren[segment] as 'profile')
+              : segment
+
+          const items: React.ReactNode[] = []
+
+          if (index > 0) {
+            items.push(<BreadcrumbSeparator key={`sep-${segment}`} />)
+          }
+
+          if (isLast) {
+            items.push(
+              <BreadcrumbItem key={segment}>
+                <BreadcrumbPage>{label}</BreadcrumbPage>
+              </BreadcrumbItem>,
+            )
+          } else {
+            const href = '/' + segments.slice(0, index + 1).join('/')
+            items.push(
+              <BreadcrumbItem key={segment}>
+                <BreadcrumbLink render={<Link href={href} />}>
+                  {label}
+                </BreadcrumbLink>
+              </BreadcrumbItem>,
+            )
+          }
+
+          return items
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}

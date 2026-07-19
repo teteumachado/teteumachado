@@ -3,6 +3,7 @@ import Script from 'next/script'
 
 import '@workspace/ui/globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
+import { QueryProvider } from '@/components/query-provider'
 import { Toaster } from '@workspace/ui/components/sonner'
 import { cn } from '@workspace/ui/lib/utils'
 import type { Metadata } from 'next'
@@ -76,8 +77,10 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          {children}
-          <Toaster />
+          <QueryProvider>
+            {children}
+            <Toaster />
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

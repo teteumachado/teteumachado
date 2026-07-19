@@ -4,7 +4,7 @@ import { toNodeHandler } from 'better-auth/node'
 import {
   signInSchema,
   signUpSchema,
-  sessionSchema,
+  sessionSchemaDef,
   signOutSchema,
   requestPasswordResetSchema,
   resetPasswordSchema,
@@ -38,15 +38,15 @@ async function handleAuth(request: FastifyRequest, reply: FastifyReply) {
 
 export async function authPlugin(app: FastifyInstance) {
   const routes = [
-    { method: 'POST' as const, path: '/api/auth/sign-in/email', schema: signInSchema },
-    { method: 'POST' as const, path: '/api/auth/sign-up/email', schema: signUpSchema },
-    { method: 'GET' as const, path: '/api/auth/get-session', schema: sessionSchema },
-    { method: 'POST' as const, path: '/api/auth/get-session', schema: sessionSchema },
-    { method: 'POST' as const, path: '/api/auth/sign-out', schema: signOutSchema },
-    { method: 'POST' as const, path: '/api/auth/request-password-reset', schema: requestPasswordResetSchema },
-    { method: 'POST' as const, path: '/api/auth/reset-password', schema: resetPasswordSchema },
-    { method: 'POST' as const, path: '/api/auth/send-verification-email', schema: sendVerificationEmailSchema },
-    { method: 'GET' as const, path: '/api/auth/verify-email', schema: verifyEmailSchema },
+    { method: 'POST' as const, path: '/auth/sign-in/email', schema: signInSchema },
+    { method: 'POST' as const, path: '/auth/sign-up/email', schema: signUpSchema },
+    { method: 'GET' as const, path: '/auth/get-session', schema: sessionSchemaDef },
+    { method: 'POST' as const, path: '/auth/get-session', schema: sessionSchemaDef },
+    { method: 'POST' as const, path: '/auth/sign-out', schema: signOutSchema },
+    { method: 'POST' as const, path: '/auth/request-password-reset', schema: requestPasswordResetSchema },
+    { method: 'POST' as const, path: '/auth/reset-password', schema: resetPasswordSchema },
+    { method: 'POST' as const, path: '/auth/send-verification-email', schema: sendVerificationEmailSchema },
+    { method: 'GET' as const, path: '/auth/verify-email', schema: verifyEmailSchema },
   ]
 
   for (const route of routes) {
@@ -59,5 +59,5 @@ export async function authPlugin(app: FastifyInstance) {
     })
   }
 
-  app.all('/api/auth/*', handleAuth)
+  app.all('/auth/*', handleAuth)
 }

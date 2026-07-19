@@ -8,6 +8,7 @@ const trustedOrigins = process.env.BETTER_AUTH_TRUSTED_ORIGINS
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg' }),
+  basePath: '/auth',
   emailAndPassword: {
     enabled: true,
   },

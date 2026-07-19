@@ -30,6 +30,7 @@
     "@fastify/swagger-ui": "^6.1.0",
     "@workspace/auth": "workspace:*",
     "@workspace/database": "workspace:*",
-    "fastify": "^5.10.0"
+    "fastify": "^5.10.0",
+    "fastify-type-provider-zod": "^7.0.0"
   }
 }

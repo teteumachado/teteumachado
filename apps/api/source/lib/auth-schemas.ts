@@ -1,178 +1,132 @@
-const user = {
-  type: 'object',
-  properties: {
-    id: { type: 'string' },
-    email: { type: 'string' },
-    name: { type: 'string' },
-    image: { type: 'string', nullable: true },
-    emailVerified: { type: 'boolean' },
-    createdAt: { type: 'string' },
-    updatedAt: { type: 'string' },
-  },
-} as const
+import { z } from 'zod'
+
+const userSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  name: z.string(),
+  image: z.string().nullable(),
+  emailVerified: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+
+const sessionSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  expiresAt: z.string(),
+  token: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  ipAddress: z.string().nullable(),
+  userAgent: z.string().nullable(),
+})
+
+const bodyEmailPassword = z.object({
+  email: z.string(),
+  password: z.string(),
+  callbackURL: z.string().optional(),
+  rememberMe: z.boolean().optional(),
+})
+
+const bodyEmailOnly = z.object({
+  email: z.string(),
+  redirectTo: z.string().optional(),
+})
+
+const bodyNewPassword = z.object({
+  newPassword: z.string(),
+  token: z.string().optional(),
+})
 
 export const signInSchema = {
-  body: {
-    type: 'object',
-    required: ['email', 'password'],
-    properties: {
-      email: { type: 'string' },
-      password: { type: 'string' },
-      callbackURL: { type: 'string' },
-      rememberMe: { type: 'boolean' },
-    },
-  },
+  body: bodyEmailPassword,
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        redirect: { type: 'boolean' },
-        token: { type: 'string' },
-        url: { type: 'string', nullable: true },
-        user,
-      },
-    },
+    200: z.object({
+      redirect: z.boolean(),
+      token: z.string(),
+      url: z.string().nullable(),
+      user: userSchema,
+    }),
   },
-} as const
+}
 
 export const signUpSchema = {
-  body: {
-    type: 'object',
-    required: ['name', 'email', 'password'],
-    properties: {
-      name: { type: 'string' },
-      email: { type: 'string' },
-      password: { type: 'string' },
-      image: { type: 'string' },
-      callbackURL: { type: 'string' },
-      rememberMe: { type: 'boolean' },
-    },
-  },
+  body: z.object({
+    name: z.string(),
+    email: z.string(),
+    password: z.string(),
+    image: z.string().optional(),
+    callbackURL: z.string().optional(),
+    rememberMe: z.boolean().optional(),
+  }),
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        token: { type: 'string', nullable: true },
-        user,
-      },
-    },
+    200: z.object({
+      token: z.string().nullable(),
+      user: userSchema,
+    }),
   },
-} as const
+}
 
-export const sessionSchema = {
+export const sessionSchemaDef = {
   response: {
-    200: {
-      oneOf: [
-        {
-          type: 'object',
-          properties: {
-            session: {
-              type: 'object',
-              properties: {
-                id: { type: 'string' },
-                userId: { type: 'string' },
-                expiresAt: { type: 'string' },
-                token: { type: 'string' },
-                createdAt: { type: 'string' },
-                updatedAt: { type: 'string' },
-                ipAddress: { type: 'string', nullable: true },
-                userAgent: { type: 'string', nullable: true },
-              },
-            },
-            user,
-          },
-        },
-        { type: 'null' },
-      ],
-    },
+    200: z.union([
+      z.object({
+        session: sessionSchema,
+        user: userSchema,
+      }),
+      z.null(),
+    ]),
   },
-} as const
+}
 
 export const signOutSchema = {
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        success: { type: 'boolean' },
-      },
-    },
+    200: z.object({
+      success: z.boolean(),
+    }),
   },
-} as const
+}
 
 export const requestPasswordResetSchema = {
-  body: {
-    type: 'object',
-    required: ['email'],
-    properties: {
-      email: { type: 'string' },
-      redirectTo: { type: 'string' },
-    },
-  },
+  body: bodyEmailOnly,
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        status: { type: 'boolean' },
-        message: { type: 'string' },
-      },
-    },
+    200: z.object({
+      status: z.boolean(),
+      message: z.string(),
+    }),
   },
-} as const
+}
 
 export const resetPasswordSchema = {
-  body: {
-    type: 'object',
-    required: ['newPassword'],
-    properties: {
-      newPassword: { type: 'string' },
-      token: { type: 'string' },
-    },
-  },
+  body: bodyNewPassword,
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        status: { type: 'boolean' },
-      },
-    },
+    200: z.object({
+      status: z.boolean(),
+    }),
   },
-} as const
+}
 
 export const sendVerificationEmailSchema = {
-  body: {
-    type: 'object',
-    required: ['email'],
-    properties: {
-      email: { type: 'string' },
-      callbackURL: { type: 'string' },
-    },
-  },
+  body: z.object({
+    email: z.string(),
+    callbackURL: z.string().optional(),
+  }),
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        status: { type: 'boolean' },
-      },
-    },
+    200: z.object({
+      status: z.boolean(),
+    }),
   },
-} as const
+}
 
 export const verifyEmailSchema = {
-  querystring: {
-    type: 'object',
-    required: ['token'],
-    properties: {
-      token: { type: 'string' },
-      callbackURL: { type: 'string' },
-    },
-  },
+  querystring: z.object({
+    token: z.string(),
+    callbackURL: z.string().optional(),
+  }),
   response: {
-    200: {
-      type: 'object',
-      properties: {
-        user,
-        status: { type: 'boolean' },
-      },
-    },
+    200: z.object({
+      user: userSchema,
+      status: z.boolean(),
+    }),
   },
-} as const
+}

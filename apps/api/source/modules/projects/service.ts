@@ -1,0 +1,47 @@
+import { db, schema } from '@workspace/database'
+import { desc } from 'drizzle-orm'
+
+const slugify = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+const serializeProject = (
+  project: typeof schema.project.$inferSelect,
+) => ({
+  ...project,
+  createdAt: project.createdAt.toISOString(),
+  updatedAt: project.updatedAt.toISOString(),
+})
+
+export const listAllProjects = async () => {
+  const projects = await db
+    .select()
+    .from(schema.project)
+    .orderBy(desc(schema.project.createdAt))
+
+  return projects.map(serializeProject)
+}
+
+export const createProject = async (
+  data: { name: string; description?: string | null },
+  ownerId: string,
+) => {
+  const slug = slugify(data.name)
+
+  const [project] = await db
+    .insert(schema.project)
+    .values({
+      id: crypto.randomUUID(),
+      name: data.name,
+      slug,
+      description: data.description ?? null,
+      ownerId,
+    })
+    .returning()
+
+  if (!project) throw new Error('Failed to create project')
+
+  return serializeProject(project)
+}

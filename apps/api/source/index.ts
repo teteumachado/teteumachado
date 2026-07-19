@@ -12,7 +12,9 @@ import { authPlugin } from './plugins/auth.js'
 import { rateLimitPlugin } from './plugins/rate-limit.js'
 import { projectsRoutes } from './modules/projects/route.js'
 
-const app = Fastify()
+const app = Fastify({
+  routerOptions: { ignoreTrailingSlash: true },
+})
 
 app.setValidatorCompiler(validatorCompiler)
 app.setSerializerCompiler(serializerCompiler)

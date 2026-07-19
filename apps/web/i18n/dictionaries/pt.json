@@ -55,5 +55,19 @@
       "blog": "blog",
       "settings": "configurações"
     }
+  },
+  "settings": {
+    "profile": {
+      "title": "Perfil",
+      "name": "Nome",
+      "namePlaceholder": "João Silva",
+      "submit": "Editar perfil",
+      "success": "Perfil atualizado com sucesso.",
+      "nameTooShort": "O nome deve ter pelo menos 3 caracteres",
+      "nameTooLong": "O nome deve ter no máximo 60 caracteres"
+    },
+    "sidebar": {
+      "profile": "Perfil"
+    }
   }
 }

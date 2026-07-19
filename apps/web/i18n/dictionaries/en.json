@@ -55,5 +55,19 @@
       "blog": "blog",
       "settings": "settings"
     }
+  },
+  "settings": {
+    "profile": {
+      "title": "Profile",
+      "name": "Name",
+      "namePlaceholder": "John Doe",
+      "submit": "Edit profile",
+      "success": "Profile updated successfully.",
+      "nameTooShort": "Name must be at least 3 characters",
+      "nameTooLong": "Name must be at most 60 characters"
+    },
+    "sidebar": {
+      "profile": "Profile"
+    }
   }
 }

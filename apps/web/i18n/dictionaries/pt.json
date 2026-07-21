@@ -50,10 +50,9 @@
   },
   "dashboard": {
     "nav": {
-      "dashboard": "dashboard",
-      "projects": "projetos",
-      "blog": "blog",
-      "settings": "configurações"
+      "dashboard": "Dashboard",
+      "projects": "Projetos",
+      "settings": "Configurações"
     }
   },
   "settings": {

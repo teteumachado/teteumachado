@@ -14,6 +14,9 @@ export const projectResponseSchema = z.object({
 export const createProjectSchema = z.object({
   name: z.string().min(3).max(100),
   description: z.string().max(500).nullable().optional(),
+  status: z
+    .enum(['backlog', 'planned', 'in_progress', 'completed', 'canceled'])
+    .optional(),
 })
 
 export const projectsListResponseSchema = z.array(projectResponseSchema)

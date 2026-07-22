@@ -31,7 +31,11 @@ export const listAllProjects = async () => {
 }
 
 export const createProject = async (
-  data: { name: string; description?: string | null },
+  data: {
+    name: string
+    description?: string | null
+    status?: 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
+  },
   ownerId: string,
 ) => {
   const slug = slugify(data.name)
@@ -43,6 +47,7 @@ export const createProject = async (
       name: data.name,
       slug,
       description: data.description ?? null,
+      status: data.status ?? 'backlog',
       ownerId,
     })
     .returning()

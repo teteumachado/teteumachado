@@ -21,12 +21,22 @@ import {
   FieldError,
 } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+} from '@workspace/ui/components/select'
 import { useCreateProject } from '@/http/create-project'
+import { StatusBadge, STATUS_LABEL } from './status-badge'
 
 export const CreateProjectDialog = () => {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [status, setStatus] = useState<
+    'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
+  >('backlog')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const { mutate, isPending } = useCreateProject()
@@ -47,13 +57,14 @@ export const CreateProjectDialog = () => {
     }
 
     mutate(
-      { name, description: description || null },
+      { name, description: description || null, status },
       {
         onSuccess: () => {
           toast.success('Projeto criado com sucesso')
           setOpen(false)
           setName('')
           setDescription('')
+          setStatus('backlog')
         },
         onError: (err) => {
           toast.error(err.message)
@@ -99,6 +110,33 @@ export const CreateProjectDialog = () => {
               {errors.description && (
                 <FieldError errors={[{ message: errors.description }]} />
               )}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="status">Status</FieldLabel>
+              <Select
+                value={status}
+                onValueChange={(value) => {
+                  if (value)
+                    setStatus(
+                      value as 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled',
+                    )
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <StatusBadge status={status} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(
+                    Object.keys(STATUS_LABEL) as Array<
+                      keyof typeof STATUS_LABEL
+                    >
+                  ).map((key) => (
+                    <SelectItem key={key} value={key}>
+                      <StatusBadge status={key} />
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
           </FieldGroup>
           <DialogFooter>

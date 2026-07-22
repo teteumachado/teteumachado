@@ -1,1 +1,1 @@
-export * from './projects.js'
+export * from './projects'

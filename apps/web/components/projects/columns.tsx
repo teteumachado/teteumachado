@@ -1,24 +1,8 @@
 'use client'
 
 import type { ColumnDef } from '@tanstack/react-table'
-import { Badge } from '@workspace/ui/components/badge'
 import { DataTableColumnHeader } from './data-table-column-header'
-
-const STATUS_LABEL: Record<string, string> = {
-  backlog: 'Backlog',
-  planned: 'Planejado',
-  in_progress: 'Em Andamento',
-  completed: 'Concluído',
-  canceled: 'Cancelado',
-}
-
-const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  backlog: 'secondary',
-  planned: 'outline',
-  in_progress: 'default',
-  completed: 'default',
-  canceled: 'destructive',
-}
+import { StatusBadge } from './status-badge'
 
 export type ProjectRow = {
   id: string
@@ -54,12 +38,8 @@ export const columns: ColumnDef<ProjectRow>[] = [
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => {
-      const status = row.getValue('status') as keyof typeof STATUS_LABEL
-      return (
-        <Badge variant={STATUS_VARIANT[status]}>
-          {STATUS_LABEL[status]}
-        </Badge>
-      )
+      const status = row.getValue('status') as ProjectRow['status']
+      return <StatusBadge status={status} />
     },
   },
 ]

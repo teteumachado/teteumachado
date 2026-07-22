@@ -19,7 +19,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@workspace/ui/components/dropdown-menu'
-import { IconDashboard, IconFolders, IconLogout, IconSettings } from '@tabler/icons-react'
+import {
+  IconDashboard,
+  IconFolders,
+  IconLogout,
+  IconSettings,
+} from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 export function Navbar() {
@@ -30,9 +35,21 @@ export function Navbar() {
   const user = session?.user
 
   const tabs = [
-    { name: t('dashboard'), href: '/dashboard', icon: <IconDashboard size={18} /> },
-    { name: t('projects'), href: '/dashboard/projects', icon: <IconFolders size={18} /> },
-    { name: t('settings'), href: '/dashboard/settings', icon: <IconSettings size={18} /> },
+    {
+      name: t('dashboard'),
+      href: '/dashboard',
+      icon: <IconDashboard size={18} />,
+    },
+    {
+      name: t('projects'),
+      href: '/dashboard/projects',
+      icon: <IconFolders size={18} />,
+    },
+    {
+      name: t('settings'),
+      href: '/dashboard/settings',
+      icon: <IconSettings size={18} />,
+    },
   ]
 
   const handleSignOut = async () => {

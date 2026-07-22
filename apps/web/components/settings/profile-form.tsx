@@ -24,10 +24,7 @@ export function ProfileForm() {
   const formSchema = React.useMemo(
     () =>
       z.object({
-        name: z
-          .string()
-          .min(3, t('nameTooShort'))
-          .max(60, t('nameTooLong')),
+        name: z.string().min(3, t('nameTooShort')).max(60, t('nameTooLong')),
       }),
     [t]
   )
@@ -81,9 +78,7 @@ export function ProfileForm() {
                     placeholder={t('namePlaceholder')}
                     autoComplete="name"
                   />
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               )
             }}

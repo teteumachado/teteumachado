@@ -1,0 +1,116 @@
+'use client'
+
+import { useState } from 'react'
+import { IconPlus } from '@tabler/icons-react'
+import { toast } from 'sonner'
+
+import { Button } from '@workspace/ui/components/button'
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogClose,
+  DialogTitle,
+  DialogFooter,
+  DialogHeader,
+} from '@workspace/ui/components/dialog'
+import {
+  Field,
+  FieldLabel,
+  FieldGroup,
+  FieldError,
+} from '@workspace/ui/components/field'
+import { Input } from '@workspace/ui/components/input'
+import { useCreateProject } from '@/http/create-project'
+
+export const CreateProjectDialog = () => {
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const { mutate, isPending } = useCreateProject()
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrors({})
+
+    const validationErrors: Record<string, string> = {}
+    if (!name || name.length < 3)
+      validationErrors.name = 'Mínimo de 3 caracteres'
+    if (description.length > 500)
+      validationErrors.description = 'Máximo de 500 caracteres'
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      return
+    }
+
+    mutate(
+      { name, description: description || null },
+      {
+        onSuccess: () => {
+          toast.success('Projeto criado com sucesso')
+          setOpen(false)
+          setName('')
+          setDescription('')
+        },
+        onError: (err) => {
+          toast.error(err.message)
+        },
+      }
+    )
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button />}>
+        <IconPlus data-icon="inline-start" />
+        Novo Projeto
+      </DialogTrigger>
+      <DialogContent>
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>Novo Projeto</DialogTitle>
+          </DialogHeader>
+          <FieldGroup className="p-4">
+            <Field>
+              <FieldLabel htmlFor="name">Nome</FieldLabel>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nome do projeto"
+                aria-invalid={!!errors.name}
+              />
+              {errors.name && (
+                <FieldError errors={[{ message: errors.name }]} />
+              )}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="description">Descrição</FieldLabel>
+              <Input
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Descrição opcional"
+                aria-invalid={!!errors.description}
+              />
+              {errors.description && (
+                <FieldError errors={[{ message: errors.description }]} />
+              )}
+            </Field>
+          </FieldGroup>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>
+              Cancelar
+            </DialogClose>
+            <Button type="submit" disabled={isPending}>
+              {isPending ? 'Criando...' : 'Criar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

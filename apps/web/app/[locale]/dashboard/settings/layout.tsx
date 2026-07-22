@@ -1,8 +1,5 @@
 import { SettingsSidebar } from '@/components/settings/sidebar'
-import {
-  SidebarProvider,
-  SidebarInset,
-} from '@workspace/ui/components/sidebar'
+import { SidebarProvider, SidebarInset } from '@workspace/ui/components/sidebar'
 
 export default function SettingsLayout({
   children,

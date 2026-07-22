@@ -64,7 +64,7 @@ export function DashboardBreadcrumbs() {
             items.push(
               <BreadcrumbItem key={segment}>
                 <BreadcrumbPage>{label}</BreadcrumbPage>
-              </BreadcrumbItem>,
+              </BreadcrumbItem>
             )
           } else {
             const href = '/' + segments.slice(0, index + 1).join('/')
@@ -73,7 +73,7 @@ export function DashboardBreadcrumbs() {
                 <BreadcrumbLink render={<Link href={href} />}>
                   {label}
                 </BreadcrumbLink>
-              </BreadcrumbItem>,
+              </BreadcrumbItem>
             )
           }
 

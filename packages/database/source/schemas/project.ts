@@ -11,8 +11,10 @@ export const project = pgTable(
     name: text('name').notNull(),
     slug: text('slug').notNull().unique(),
     description: text('description'),
-    status: text('status', { enum: ['active', 'archived'] })
-      .default('active')
+    status: text('status', {
+      enum: ['backlog', 'planned', 'in_progress', 'completed', 'canceled'],
+    })
+      .default('backlog')
       .notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')

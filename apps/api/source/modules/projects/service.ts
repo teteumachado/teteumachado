@@ -7,10 +7,16 @@ const slugify = (name: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
+const STATUS_MAP: Record<string, (typeof schema.project.$inferSelect)['status']> = {
+  active: 'in_progress',
+  archived: 'completed',
+}
+
 const serializeProject = (
   project: typeof schema.project.$inferSelect,
 ) => ({
   ...project,
+  status: STATUS_MAP[project.status] ?? project.status,
   createdAt: project.createdAt.toISOString(),
   updatedAt: project.updatedAt.toISOString(),
 })

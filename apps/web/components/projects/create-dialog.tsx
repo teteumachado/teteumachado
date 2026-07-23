@@ -116,60 +116,62 @@ export const CreateProjectDialog = () => {
                 <FieldError errors={[{ message: errors.description }]} />
               )}
             </Field>
-            <Field>
-              <FieldLabel htmlFor="status">Status</FieldLabel>
-              <Select
-                value={status}
-                onValueChange={(value) => {
-                  if (value)
-                    setStatus(
-                      value as 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled',
-                    )
-                }}
-              >
-                <SelectTrigger className="w-full">
-                  <StatusBadge status={status} />
-                </SelectTrigger>
-                <SelectContent>
-                  {(
-                    Object.keys(STATUS_LABEL) as Array<
-                      keyof typeof STATUS_LABEL
-                    >
-                  ).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      <StatusBadge status={key} />
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="priority">Prioridade</FieldLabel>
-              <Select
-                value={priority}
-                onValueChange={(value) => {
-                  if (value)
-                    setPriority(
-                      value as 'urgent' | 'high' | 'medium' | 'low',
-                    )
-                }}
-              >
-                <SelectTrigger className="w-full">
-                  <PriorityBadge priority={priority} />
-                </SelectTrigger>
-                <SelectContent>
-                  {(
-                    Object.keys(PRIORITY_LABEL) as Array<
-                      keyof typeof PRIORITY_LABEL
-                    >
-                  ).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      <PriorityBadge priority={key} />
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="status">Status</FieldLabel>
+                <Select
+                  value={status}
+                  onValueChange={(value) => {
+                    if (value)
+                      setStatus(
+                        value as 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled',
+                      )
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <StatusBadge status={status} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(
+                      Object.keys(STATUS_LABEL) as Array<
+                        keyof typeof STATUS_LABEL
+                      >
+                    ).map((key) => (
+                      <SelectItem key={key} value={key}>
+                        <StatusBadge status={key} />
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="priority">Prioridade</FieldLabel>
+                <Select
+                  value={priority}
+                  onValueChange={(value) => {
+                    if (value)
+                      setPriority(
+                        value as 'urgent' | 'high' | 'medium' | 'low',
+                      )
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <PriorityBadge priority={priority} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(
+                      Object.keys(PRIORITY_LABEL) as Array<
+                        keyof typeof PRIORITY_LABEL
+                      >
+                    ).map((key) => (
+                      <SelectItem key={key} value={key}>
+                        <PriorityBadge priority={key} />
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
           </FieldGroup>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>

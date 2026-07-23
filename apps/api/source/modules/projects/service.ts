@@ -1,5 +1,5 @@
 import { db, schema } from '@workspace/database'
-import { desc } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 
 const slugify = (name: string): string =>
   name
@@ -7,27 +7,13 @@ const slugify = (name: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-const STATUS_MAP: Record<string, (typeof schema.project.$inferSelect)['status']> = {
-  active: 'in_progress',
-  archived: 'completed',
-}
-
-const serializeProject = (
-  project: typeof schema.project.$inferSelect,
-) => ({
-  ...project,
-  status: STATUS_MAP[project.status] ?? project.status,
-  createdAt: project.createdAt.toISOString(),
-  updatedAt: project.updatedAt.toISOString(),
-})
-
 export const listAllProjects = async () => {
   const projects = await db
     .select()
     .from(schema.project)
     .orderBy(desc(schema.project.createdAt))
 
-  return projects.map(serializeProject)
+  return projects
 }
 
 export const createProject = async (
@@ -54,5 +40,20 @@ export const createProject = async (
 
   if (!project) throw new Error('Failed to create project')
 
-  return serializeProject(project)
+  const [projectMember] = await db.insert(schema.projectMember).values({
+    id: crypto.randomUUID(),
+    projectId: project.id,
+    userId: ownerId,
+    role: 'owner',
+  }).returning()
+
+  if (!projectMember) {
+    await db.delete(schema.project).where(eq(schema.project.id, project.id))
+    throw new Error('Failed do create project owner member')
+  }
+
+  return {
+    project,
+    project_member: projectMember
+  }
 }

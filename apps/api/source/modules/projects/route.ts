@@ -7,7 +7,7 @@ import {
   createProjectSchema,
   projectResponseSchema,
 } from '@workspace/transactional/schemas'
-import * as service from './service.js'
+import * as service from './service'
 
 const unauthorizedResponse = z.object({
   message: z.string(),
@@ -56,7 +56,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.createProject(
+      const { project } = await service.createProject(
         request.body,
         session.user.id,
       )

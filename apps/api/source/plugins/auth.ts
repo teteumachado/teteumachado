@@ -10,7 +10,7 @@ import {
   resetPasswordSchema,
   sendVerificationEmailSchema,
   verifyEmailSchema,
-} from '../lib/auth-schemas.js'
+} from '../lib/auth-schemas'
 
 const authHandler = toNodeHandler(auth)
 

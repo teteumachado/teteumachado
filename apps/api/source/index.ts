@@ -8,9 +8,9 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod'
 import { env } from '@config'
-import { authPlugin } from './plugins/auth.js'
-import { rateLimitPlugin } from './plugins/rate-limit.js'
-import { projectsRoutes } from './modules/projects/route.js'
+import { authPlugin } from './plugins/auth'
+import { rateLimitPlugin } from './plugins/rate-limit'
+import { projectsRoutes } from './modules/projects/route'
 
 const app = Fastify({
   routerOptions: { ignoreTrailingSlash: true },

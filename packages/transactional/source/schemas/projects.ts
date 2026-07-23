@@ -6,8 +6,8 @@ export const projectResponseSchema = z.object({
   slug: z.string(),
   description: z.string().nullable(),
   status: z.enum(['backlog', 'planned', 'in_progress', 'completed', 'canceled']),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  createdAt: z.union([z.string(), z.date()]),
+  updatedAt: z.union([z.string(), z.date()]),
   ownerId: z.string().nullable(),
 })
 

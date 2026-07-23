@@ -3,6 +3,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { StatusBadge } from './status-badge'
+import { PriorityBadge } from './priority-badge'
 
 export type ProjectRow = {
   id: string
@@ -10,6 +11,7 @@ export type ProjectRow = {
   slug: string
   description: string | null
   status: 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
+  priority: 'urgent' | 'high' | 'medium' | 'low'
   createdAt: string
   updatedAt: string
   ownerId: string | null
@@ -40,6 +42,14 @@ export const columns: ColumnDef<ProjectRow>[] = [
     cell: ({ row }) => {
       const status = row.getValue('status') as ProjectRow['status']
       return <StatusBadge status={status} />
+    },
+  },
+  {
+    accessorKey: 'priority',
+    header: 'Prioridade',
+    cell: ({ row }) => {
+      const priority = row.getValue('priority') as ProjectRow['priority']
+      return <PriorityBadge priority={priority} />
     },
   },
 ]

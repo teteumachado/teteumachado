@@ -16,6 +16,11 @@ export const project = pgTable(
     })
       .default('backlog')
       .notNull(),
+    priority: text('priority', {
+      enum: ['urgent', 'high', 'medium', 'low'],
+    })
+      .default('medium')
+      .notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
       .defaultNow()

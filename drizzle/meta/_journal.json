@@ -8,6 +8,13 @@
       "when": 1784755576987,
       "tag": "0000_fluffy_wallow",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1784847022455,
+      "tag": "0001_noisy_xorn",
+      "breakpoints": true
     }
   ]
 }

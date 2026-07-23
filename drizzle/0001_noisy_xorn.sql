@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN "priority" text DEFAULT 'medium' NOT NULL;

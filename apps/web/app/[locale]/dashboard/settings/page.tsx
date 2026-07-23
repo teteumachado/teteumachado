@@ -1,5 +1,15 @@
 import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
+import type { Metadata } from 'next'
 import { ProfileForm } from '@/components/settings/profile-form'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const siteT = await getTranslations('site')
+  const t = await getTranslations('settings.profile')
+  return {
+    title: `${t('title')} | ${siteT('title')}`,
+  }
+}
 
 export default function SettingsPage() {
   const t = useTranslations('settings.profile')

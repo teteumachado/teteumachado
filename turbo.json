@@ -10,7 +10,8 @@
     "BETTER_AUTH_URL",
     "CORS_ORIGIN",
     "BETTER_AUTH_TRUSTED_ORIGINS",
-    "NEXT_PUBLIC_API_URL"
+    "NEXT_PUBLIC_API_URL",
+    "VERCEL_URL"
   ],
   "tasks": {
     "build": {

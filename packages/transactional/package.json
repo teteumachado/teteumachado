@@ -14,11 +14,12 @@
     "./schemas": "./source/schemas/index.ts"
   },
   "scripts": {
-    "dev": "email dev -p 3001",
-    "build": "email build",
-    "export": "email export",
-    "start": "email start -p 3001",
-    "lint": "eslint"
+    "dev": "email dev -p 3001 --dir ./source/emails",
+    "build": "email build --dir ./source/emails",
+    "export": "email export --dir ./source/emails",
+    "start": "email start -p 3001 --dir ./source/emails",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "react": "19.2.4",

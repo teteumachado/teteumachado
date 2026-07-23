@@ -31,15 +31,7 @@ export function DashboardBreadcrumbs() {
   const segments = pathname.split('/').filter(Boolean)
 
   if (segments.length === 1) {
-    return (
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbPage>{t('dashboard')}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-    )
+    return null
   }
 
   return (
@@ -60,7 +52,24 @@ export function DashboardBreadcrumbs() {
             items.push(<BreadcrumbSeparator key={`sep-${segment}`} />)
           }
 
-          if (isLast) {
+          if (isLast && segment === 'settings') {
+            const href = '/' + segments.slice(0, index + 1).join('/')
+            items.push(
+              <BreadcrumbItem key={segment}>
+                <BreadcrumbLink render={<Link href={href} />}>
+                  {label}
+                </BreadcrumbLink>
+              </BreadcrumbItem>,
+            )
+            items.push(
+              <BreadcrumbSeparator key="sep-profile" />,
+            )
+            items.push(
+              <BreadcrumbItem key="profile">
+                <BreadcrumbPage>{tSettings('profile')}</BreadcrumbPage>
+              </BreadcrumbItem>,
+            )
+          } else if (isLast) {
             items.push(
               <BreadcrumbItem key={segment}>
                 <BreadcrumbPage>{label}</BreadcrumbPage>

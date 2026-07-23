@@ -1,13 +1,11 @@
-import { DashboardBreadcrumbs } from '@/components/dashboard/breadcrumbs'
+import { DashboardBreadcrumbWrapper } from '@/components/dashboard/breadcrumb-wrapper'
 import { Navbar } from '@/components/dashboard/navbar'
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <div className="border-b px-4 py-2 lg:px-6">
-        <DashboardBreadcrumbs />
-      </div>
+      <DashboardBreadcrumbWrapper />
       <main className="flex-1 p-4 lg:p-6">{children}</main>
     </div>
   )

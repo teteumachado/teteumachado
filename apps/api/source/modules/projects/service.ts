@@ -21,6 +21,7 @@ export const createProject = async (
     name: string
     description?: string | null
     status?: 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
+    priority?: 'urgent' | 'high' | 'medium' | 'low'
   },
   ownerId: string,
 ) => {
@@ -34,6 +35,7 @@ export const createProject = async (
       slug,
       description: data.description ?? null,
       status: data.status ?? 'backlog',
+      priority: data.priority ?? 'medium',
       ownerId,
     })
     .returning()

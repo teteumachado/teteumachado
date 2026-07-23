@@ -29,6 +29,7 @@ import {
 } from '@workspace/ui/components/select'
 import { useCreateProject } from '@/http/create-project'
 import { StatusBadge, STATUS_LABEL } from './status-badge'
+import { PriorityBadge, PRIORITY_LABEL } from './priority-badge'
 
 export const CreateProjectDialog = () => {
   const [open, setOpen] = useState(false)
@@ -37,6 +38,9 @@ export const CreateProjectDialog = () => {
   const [status, setStatus] = useState<
     'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
   >('backlog')
+  const [priority, setPriority] = useState<
+    'urgent' | 'high' | 'medium' | 'low'
+  >('medium')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const { mutate, isPending } = useCreateProject()
@@ -56,21 +60,22 @@ export const CreateProjectDialog = () => {
       return
     }
 
-    mutate(
-      { name, description: description || null, status },
-      {
-        onSuccess: () => {
-          toast.success('Projeto criado com sucesso')
-          setOpen(false)
-          setName('')
-          setDescription('')
-          setStatus('backlog')
-        },
-        onError: (err) => {
-          toast.error(err.message)
-        },
-      }
-    )
+  mutate(
+    { name, description: description || null, status, priority },
+    {
+      onSuccess: () => {
+        toast.success('Projeto criado com sucesso')
+        setOpen(false)
+        setName('')
+        setDescription('')
+        setStatus('backlog')
+        setPriority('medium')
+      },
+      onError: (err) => {
+        toast.error(err.message)
+      },
+    }
+  )
   }
 
   return (
@@ -133,6 +138,33 @@ export const CreateProjectDialog = () => {
                   ).map((key) => (
                     <SelectItem key={key} value={key}>
                       <StatusBadge status={key} />
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="priority">Prioridade</FieldLabel>
+              <Select
+                value={priority}
+                onValueChange={(value) => {
+                  if (value)
+                    setPriority(
+                      value as 'urgent' | 'high' | 'medium' | 'low',
+                    )
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <PriorityBadge priority={priority} />
+                </SelectTrigger>
+                <SelectContent>
+                  {(
+                    Object.keys(PRIORITY_LABEL) as Array<
+                      keyof typeof PRIORITY_LABEL
+                    >
+                  ).map((key) => (
+                    <SelectItem key={key} value={key}>
+                      <PriorityBadge priority={key} />
                     </SelectItem>
                   ))}
                 </SelectContent>

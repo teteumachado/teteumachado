@@ -46,6 +46,11 @@
       "signIn": "Sign in",
       "success": "Signed in successfully.",
       "error": "Invalid email or password."
+    },
+    "register": {
+      "title": "Create account",
+      "missingToken": "Invite link not found.",
+      "invalidToken": "Invalid or expired invite."
     }
   },
   "dashboard": {

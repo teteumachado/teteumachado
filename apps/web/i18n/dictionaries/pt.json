@@ -46,6 +46,11 @@
       "signIn": "Entrar",
       "success": "Login realizado com sucesso.",
       "error": "Email ou senha inválidos."
+    },
+    "register": {
+      "title": "Criar conta",
+      "missingToken": "Link de convite não encontrado.",
+      "invalidToken": "Convite inválido ou expirado."
     }
   },
   "dashboard": {

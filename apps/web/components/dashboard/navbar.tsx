@@ -56,7 +56,7 @@ export function Navbar() {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          window.location.href = '/login'
+          router.push('/login')
         },
         onError: (error) => {
           toast.error(error.error.message)

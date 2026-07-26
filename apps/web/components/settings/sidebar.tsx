@@ -4,7 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { usePathname } from '@/i18n/navigation'
 import { useTranslations } from 'next-intl'
-import { IconUser } from '@tabler/icons-react'
+import { IconUser, IconUsers } from '@tabler/icons-react'
 
 import {
   Sidebar,
@@ -27,6 +27,11 @@ export function SettingsSidebar({
       title: t('profile'),
       url: '/dashboard/settings',
       icon: <IconUser className="size-4" />,
+    },
+    {
+      title: t('team'),
+      url: '/dashboard/settings/team',
+      icon: <IconUsers className="size-4" />,
     },
   ]
 

@@ -2,7 +2,6 @@ import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { ProfileForm } from '@/components/settings/profile-form'
-import { InviteUserForm } from '@/components/settings/invite-user-form'
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteT = await getTranslations('site')
@@ -21,7 +20,6 @@ export default function SettingsPage() {
         {t('title')}
       </h1>
       <ProfileForm />
-      <InviteUserForm />
     </div>
   )
 }

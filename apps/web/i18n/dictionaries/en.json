@@ -71,7 +71,8 @@
       "nameTooLong": "Name must be at most 60 characters"
     },
     "sidebar": {
-      "profile": "Profile"
+      "profile": "Profile",
+      "team": "Team"
     }
   }
 }

@@ -21,6 +21,7 @@ const navMap = {
 
 const settingsChildren: Record<string, string> = {
   profile: 'profile',
+  team: 'team',
 }
 
 export function DashboardBreadcrumbs() {

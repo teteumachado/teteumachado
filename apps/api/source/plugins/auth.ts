@@ -1,6 +1,8 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { auth } from '@workspace/auth'
 import { toNodeHandler } from 'better-auth/node'
+import { db, schema } from '@workspace/database'
+import { eq, and, gt } from 'drizzle-orm'
 import {
   signInSchema,
   signUpSchema,
@@ -11,6 +13,7 @@ import {
   sendVerificationEmailSchema,
   verifyEmailSchema,
 } from '../lib/auth-schemas'
+import type { z } from 'zod'
 
 const authHandler = toNodeHandler(auth)
 
@@ -36,10 +39,46 @@ async function handleAuth(request: FastifyRequest, reply: FastifyReply) {
   await authHandler(request.raw, reply.raw)
 }
 
+async function validateInviteForSignUp(
+  request: FastifyRequest,
+  reply: FastifyReply,
+) {
+  const { inviteToken, email } = request.body as {
+    inviteToken: string
+    email: string
+  }
+
+  const now = new Date()
+
+  const invite = await db.query.systemInvite.findFirst({
+    where: and(
+      eq(schema.systemInvite.token, inviteToken),
+      gt(schema.systemInvite.expiresAt, now),
+    ),
+  })
+
+  if (!invite) {
+    return reply.status(400).send({
+      message: 'Invalid or expired invite token.',
+    })
+  }
+
+  if (invite.useCount >= invite.maxUses) {
+    return reply.status(400).send({
+      message: 'Invite token has already been used.',
+    })
+  }
+
+  if (invite.email !== email) {
+    return reply.status(400).send({
+      message: 'Invite token does not match the provided email.',
+    })
+  }
+}
+
 export async function authPlugin(app: FastifyInstance) {
   const routes = [
     { method: 'POST' as const, path: '/auth/sign-in/email', schema: signInSchema },
-    { method: 'POST' as const, path: '/auth/sign-up/email', schema: signUpSchema },
     { method: 'GET' as const, path: '/auth/get-session', schema: sessionSchemaDef },
     { method: 'POST' as const, path: '/auth/get-session', schema: sessionSchemaDef },
     { method: 'POST' as const, path: '/auth/sign-out', schema: signOutSchema },
@@ -47,6 +86,12 @@ export async function authPlugin(app: FastifyInstance) {
     { method: 'POST' as const, path: '/auth/reset-password', schema: resetPasswordSchema },
     { method: 'POST' as const, path: '/auth/send-verification-email', schema: sendVerificationEmailSchema },
     { method: 'GET' as const, path: '/auth/verify-email', schema: verifyEmailSchema },
+    {
+      method: 'POST' as const,
+      path: '/auth/sign-up/email',
+      schema: signUpSchema,
+      preHandler: validateInviteForSignUp,
+    },
   ]
 
   for (const route of routes) {
@@ -55,6 +100,7 @@ export async function authPlugin(app: FastifyInstance) {
       url: route.path,
       schema: route.schema,
       config: { rateLimit },
+      preHandler: (route as { preHandler?: typeof validateInviteForSignUp }).preHandler,
       handler: handleAuth,
     })
   }

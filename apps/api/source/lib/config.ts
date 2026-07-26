@@ -9,6 +9,9 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.string().url(),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   BETTER_AUTH_TRUSTED_ORIGINS: z.string().optional(),
+  RESEND_API_KEY: z.string(),
+  EMAIL_FROM: z.string(),
+  PUBLIC_APP_URL: z.string().url(),
 })
 
 export const env = envSchema.parse(process.env)

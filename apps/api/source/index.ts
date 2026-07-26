@@ -11,6 +11,7 @@ import { env } from '@config'
 import { authPlugin } from './plugins/auth'
 import { rateLimitPlugin } from './plugins/rate-limit'
 import { projectsRoutes } from './modules/projects/route'
+import { invitesRoutes } from './modules/invites/route'
 
 const app = Fastify({
   routerOptions: { ignoreTrailingSlash: true },
@@ -46,6 +47,7 @@ app.get('/health', async () => {
 })
 
 await app.register(authPlugin)
+await app.register(invitesRoutes)
 await app.register(projectsRoutes)
 
 await app.listen({ port: env.PORT })

@@ -58,6 +58,7 @@ export const signUpSchema = {
     image: z.string().optional(),
     callbackURL: z.string().optional(),
     rememberMe: z.boolean().optional(),
+    inviteToken: z.string(),
   }),
   response: {
     200: z.object({

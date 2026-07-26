@@ -35,7 +35,7 @@ export function LoginForm() {
           },
           onSuccess() {
             toast.success('Signed in successfully.')
-            router.push('/')
+            router.push('/dashboard')
           },
         }
       )

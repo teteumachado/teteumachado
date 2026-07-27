@@ -2,6 +2,12 @@ import { z } from 'zod'
 
 const prioritySchema = z.enum(['urgent', 'high', 'medium', 'low'])
 
+export const ownerSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  image: z.string().nullable(),
+})
+
 export const projectResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -12,6 +18,7 @@ export const projectResponseSchema = z.object({
   createdAt: z.union([z.string(), z.date()]),
   updatedAt: z.union([z.string(), z.date()]),
   ownerId: z.string().nullable(),
+  owner: ownerSchema.nullable().optional(),
 })
 
 export const createProjectSchema = z.object({

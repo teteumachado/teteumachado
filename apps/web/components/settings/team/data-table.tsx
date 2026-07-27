@@ -38,6 +38,9 @@ interface DataTableProps<TData, TValue> {
   emptyMessage?: string
   previousLabel?: string
   nextLabel?: string
+  noResultsText?: string
+  previousText?: string
+  nextText?: string
 }
 
 export function DataTable<TData, TValue>({
@@ -45,10 +48,16 @@ export function DataTable<TData, TValue>({
   data,
   filterKey,
   filterPlaceholder = 'Filtrar...',
-  emptyMessage = 'Nenhum item encontrado.',
-  previousLabel = 'Anterior',
-  nextLabel = 'Próximo',
+  emptyMessage,
+  previousLabel,
+  nextLabel,
+  noResultsText,
+  previousText,
+  nextText,
 }: DataTableProps<TData, TValue>) {
+  const resolvedEmpty = noResultsText ?? emptyMessage ?? 'Nenhum item encontrado.'
+  const resolvedPrevious = previousText ?? previousLabel ?? 'Anterior'
+  const resolvedNext = nextText ?? nextLabel ?? 'Próximo'
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
@@ -134,7 +143,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  {emptyMessage}
+                  {resolvedEmpty}
                 </TableCell>
               </TableRow>
             )}
@@ -151,7 +160,7 @@ export function DataTable<TData, TValue>({
             disabled={!table.getCanPreviousPage()}
           >
             <IconChevronLeft className="size-3" />
-            {previousLabel}
+            {resolvedPrevious}
           </Button>
           <Button
             variant="outline"
@@ -159,7 +168,7 @@ export function DataTable<TData, TValue>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            {nextLabel}
+            {resolvedNext}
             <IconChevronRight className="size-3" />
           </Button>
         </div>

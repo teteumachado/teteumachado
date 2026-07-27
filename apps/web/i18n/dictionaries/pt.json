@@ -58,6 +58,17 @@
       "dashboard": "Dashboard",
       "projects": "Projetos",
       "settings": "Configurações"
+    },
+    "projects": {
+      "filterByName": "Filtrar por nome...",
+      "allStatuses": "Todos os status",
+      "allPriorities": "Todas as prioridades",
+      "owner": "Responsável",
+      "noProjects": "Nenhum projeto encontrado.",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "loading": "carregando...",
+      "error": "erro"
     }
   },
   "settings": {

@@ -28,9 +28,9 @@ export function UsersList() {
       data={rows}
       filterKey="name"
       filterPlaceholder={t('filterPlaceholder')}
-      emptyMessage={t('noUsers')}
-      previousLabel={t('previous')}
-      nextLabel={t('next')}
+      noResultsText={t('noUsers')}
+      previousText={t('previous')}
+      nextText={t('next')}
     />
   )
 }

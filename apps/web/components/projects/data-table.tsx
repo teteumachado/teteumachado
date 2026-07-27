@@ -31,6 +31,8 @@ import {
 import { Input } from '@workspace/ui/components/input'
 import { Button } from '@workspace/ui/components/button'
 
+export type { TanstackTable }
+
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
@@ -38,6 +40,9 @@ interface DataTableProps<TData, TValue> {
   filterPlaceholder?: string
   toolbarActions?: React.ReactNode
   additionalFilters?: (table: TanstackTable<TData>) => React.ReactNode
+  noResultsText?: string
+  previousText?: string
+  nextText?: string
 }
 
 export function DataTable<TData, TValue>({
@@ -47,6 +52,9 @@ export function DataTable<TData, TValue>({
   filterPlaceholder = 'Filtrar...',
   toolbarActions,
   additionalFilters,
+  noResultsText = 'Nenhum projeto encontrado.',
+  previousText = 'Anterior',
+  nextText = 'Próximo',
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -137,7 +145,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  Nenhum projeto encontrado.
+                  {noResultsText}
                 </TableCell>
               </TableRow>
             )}
@@ -154,7 +162,7 @@ export function DataTable<TData, TValue>({
             disabled={!table.getCanPreviousPage()}
           >
             <IconChevronLeft className="size-3" />
-            Anterior
+            {previousText}
           </Button>
           <Button
             variant="outline"
@@ -162,7 +170,7 @@ export function DataTable<TData, TValue>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            Próximo
+            {nextText}
             <IconChevronRight className="size-3" />
           </Button>
         </div>

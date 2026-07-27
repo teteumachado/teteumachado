@@ -60,22 +60,22 @@ export const CreateProjectDialog = () => {
       return
     }
 
-  mutate(
-    { name, description: description || null, status, priority },
-    {
-      onSuccess: () => {
-        toast.success('Projeto criado com sucesso')
-        setOpen(false)
-        setName('')
-        setDescription('')
-        setStatus('backlog')
-        setPriority('medium')
-      },
-      onError: (err) => {
-        toast.error(err.message)
-      },
-    }
-  )
+    mutate(
+      { name, description: description || null, status, priority },
+      {
+        onSuccess: () => {
+          toast.success('Projeto criado com sucesso')
+          setOpen(false)
+          setName('')
+          setDescription('')
+          setStatus('backlog')
+          setPriority('medium')
+        },
+        onError: (err) => {
+          toast.error(err.message)
+        },
+      }
+    )
   }
 
   return (
@@ -124,7 +124,12 @@ export const CreateProjectDialog = () => {
                   onValueChange={(value) => {
                     if (value)
                       setStatus(
-                        value as 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled',
+                        value as
+                          | 'backlog'
+                          | 'planned'
+                          | 'in_progress'
+                          | 'completed'
+                          | 'canceled'
                       )
                   }}
                 >
@@ -150,9 +155,7 @@ export const CreateProjectDialog = () => {
                   value={priority}
                   onValueChange={(value) => {
                     if (value)
-                      setPriority(
-                        value as 'urgent' | 'high' | 'medium' | 'low',
-                      )
+                      setPriority(value as 'urgent' | 'high' | 'medium' | 'low')
                   }}
                 >
                   <SelectTrigger className="w-full">

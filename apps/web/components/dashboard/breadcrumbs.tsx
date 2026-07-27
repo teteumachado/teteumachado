@@ -60,15 +60,13 @@ export function DashboardBreadcrumbs() {
                 <BreadcrumbLink render={<Link href={href} />}>
                   {label}
                 </BreadcrumbLink>
-              </BreadcrumbItem>,
+              </BreadcrumbItem>
             )
-            items.push(
-              <BreadcrumbSeparator key="sep-profile" />,
-            )
+            items.push(<BreadcrumbSeparator key="sep-profile" />)
             items.push(
               <BreadcrumbItem key="profile">
                 <BreadcrumbPage>{tSettings('profile')}</BreadcrumbPage>
-              </BreadcrumbItem>,
+              </BreadcrumbItem>
             )
           } else if (isLast) {
             items.push(

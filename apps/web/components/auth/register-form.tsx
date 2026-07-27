@@ -44,7 +44,7 @@ export function RegisterForm({
           message: 'As senhas não conferem',
           path: ['confirmPassword'],
         }),
-    [],
+    []
   )
 
   const form = useForm({
@@ -52,22 +52,22 @@ export function RegisterForm({
     validators: { onSubmit: formSchema },
     onSubmit: async ({ value }) => {
       await authClient.signUp.email(
-          {
-            name: value.name,
-            email: value.email,
-            password: value.password,
-            inviteToken,
-          } as any,
-          {
-            onError(context) {
-              toast.error(context.error.message)
-            },
-            onSuccess() {
-              toast.success('Conta criada com sucesso.')
-              router.push('/login')
-            },
+        {
+          name: value.name,
+          email: value.email,
+          password: value.password,
+          inviteToken,
+        } as any,
+        {
+          onError(context) {
+            toast.error(context.error.message)
           },
-        )
+          onSuccess() {
+            toast.success('Conta criada com sucesso.')
+            router.push('/login')
+          },
+        }
+      )
     },
   })
 
@@ -103,9 +103,7 @@ export function RegisterForm({
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               )
             }}
@@ -133,9 +131,7 @@ export function RegisterForm({
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               )
             }}
@@ -163,9 +159,7 @@ export function RegisterForm({
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               )
             }}
@@ -177,9 +171,7 @@ export function RegisterForm({
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
                 <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>
-                    Confirmar senha
-                  </FieldLabel>
+                  <FieldLabel htmlFor={field.name}>Confirmar senha</FieldLabel>
                   <div className="relative">
                     <IconLock className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -195,16 +187,19 @@ export function RegisterForm({
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && (
-                    <FieldError errors={field.state.meta.errors} />
-                  )}
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               )
             }}
           </form.Field>
         </FieldGroup>
       </form>
-      <Button type="submit" form="register-form" size="lg" className="mt-6 w-full">
+      <Button
+        type="submit"
+        form="register-form"
+        size="lg"
+        className="mt-6 w-full"
+      >
         Criar conta
       </Button>
     </div>

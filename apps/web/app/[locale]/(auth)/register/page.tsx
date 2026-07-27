@@ -31,7 +31,7 @@ export default async function RegisterPage(props: {
   }
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/invites/${inviteToken}`,
+    `${process.env.NEXT_PUBLIC_API_URL}/invites/${inviteToken}`
   )
 
   if (!res.ok) {
@@ -54,10 +54,7 @@ export default async function RegisterPage(props: {
       <p className="mt-4 mb-4 text-xl font-semibold tracking-tight">
         {t('title')}
       </p>
-      <RegisterForm
-        email={data.email as string}
-        inviteToken={inviteToken}
-      />
+      <RegisterForm email={data.email as string} inviteToken={inviteToken} />
     </div>
   )
 }

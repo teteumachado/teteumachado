@@ -13,8 +13,7 @@ import { cva } from 'class-variance-authority'
 const priorityVariants = cva('', {
   variants: {
     priority: {
-      urgent:
-        'bg-destructive/15 text-destructive border-destructive/30',
+      urgent: 'border-destructive/30 bg-destructive/15 text-destructive',
       high: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
       medium:
         'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
@@ -48,7 +47,10 @@ type PriorityBadgeProps = {
 export function PriorityBadge({ priority, className }: PriorityBadgeProps) {
   const Icon = PRIORITY_ICON[priority]
   return (
-    <Badge variant="outline" className={cn(priorityVariants({ priority }), className)}>
+    <Badge
+      variant="outline"
+      className={cn(priorityVariants({ priority }), className)}
+    >
       <Icon data-icon="inline-start" />
       {PRIORITY_LABEL[priority]}
     </Badge>

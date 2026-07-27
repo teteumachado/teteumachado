@@ -53,7 +53,10 @@ type StatusBadgeProps = {
 function StatusBadge({ status, className }: StatusBadgeProps) {
   const Icon = STATUS_ICON[status]
   return (
-    <Badge variant="outline" className={cn(statusVariants({ status }), className)}>
+    <Badge
+      variant="outline"
+      className={cn(statusVariants({ status }), className)}
+    >
       <Icon data-icon="inline-start" />
       {STATUS_LABEL[status]}
     </Badge>

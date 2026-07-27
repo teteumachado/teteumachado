@@ -30,7 +30,10 @@ export const columns: ColumnDef<ProjectRow>[] = [
     cell: ({ row }) => {
       const desc = row.getValue('description') as string | null
       return (
-        <span className="block truncate text-muted-foreground" style={{ maxWidth: 250 }}>
+        <span
+          className="block truncate text-muted-foreground"
+          style={{ maxWidth: 250 }}
+        >
           {desc ?? '—'}
         </span>
       )

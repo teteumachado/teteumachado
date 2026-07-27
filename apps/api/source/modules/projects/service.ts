@@ -21,7 +21,7 @@ export const listAllProjects = async () => {
 
   return rows.map(({ project, ownerId, ownerName, ownerImage }) => ({
     ...project,
-    owner: ownerId
+    owner: ownerId && ownerName
       ? { id: ownerId, name: ownerName, image: ownerImage }
       : null,
   }))

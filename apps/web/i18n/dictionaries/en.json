@@ -73,6 +73,37 @@
     "sidebar": {
       "profile": "Profile",
       "team": "Team"
+    },
+    "team": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "actions": "Actions",
+      "loading": "loading...",
+      "error": "error",
+      "filterPlaceholder": "Filter by name...",
+      "noUsers": "No users found.",
+      "previous": "Previous",
+      "next": "Next",
+      "editRole": "Edit role",
+      "editRoleDescription": "Change {name}'s role.",
+      "deleteUser": "Delete user",
+      "deleteConfirmTitle": "Delete user",
+      "deleteConfirmDescription": "Are you sure you want to delete {name} ({email})? This action cannot be undone.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "remove": "Delete",
+      "removing": "Deleting...",
+      "roleOwner": "Owner",
+      "roleAdmin": "Admin",
+      "roleUser": "User",
+      "roleUpdated": "Role updated successfully.",
+      "roleUpdateError": "Failed to update role.",
+      "userDeleted": "User deleted successfully.",
+      "userDeleteError": "Failed to delete user.",
+      "selfDeleteError": "You cannot delete yourself.",
+      "selfRoleChangeError": "You cannot change your own role."
     }
   }
 }

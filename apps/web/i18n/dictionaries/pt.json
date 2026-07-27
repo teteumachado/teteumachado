@@ -73,6 +73,37 @@
     "sidebar": {
       "profile": "Perfil",
       "team": "Equipe"
+    },
+    "team": {
+      "name": "Nome",
+      "email": "Email",
+      "role": "Cargo",
+      "actions": "Ações",
+      "loading": "carregando...",
+      "error": "erro",
+      "filterPlaceholder": "Filtrar por nome...",
+      "noUsers": "Nenhum usuário encontrado.",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "editRole": "Editar cargo",
+      "editRoleDescription": "Altere o cargo de {name}.",
+      "deleteUser": "Remover usuário",
+      "deleteConfirmTitle": "Remover usuário",
+      "deleteConfirmDescription": "Tem certeza que deseja remover {name} ({email})? Esta ação não pode ser desfeita.",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "remove": "Remover",
+      "removing": "Removendo...",
+      "roleOwner": "Proprietário",
+      "roleAdmin": "Administrador",
+      "roleUser": "Usuário",
+      "roleUpdated": "Cargo atualizado com sucesso.",
+      "roleUpdateError": "Erro ao atualizar cargo.",
+      "userDeleted": "Usuário removido com sucesso.",
+      "userDeleteError": "Erro ao remover usuário.",
+      "selfDeleteError": "Você não pode remover a si mesmo.",
+      "selfRoleChangeError": "Você não pode alterar o próprio cargo."
     }
   }
 }

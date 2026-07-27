@@ -14,12 +14,13 @@ import {
   FieldLabel,
 } from '@workspace/ui/components/field'
 import { Input } from '@workspace/ui/components/input'
+import { Skeleton } from '@workspace/ui/components/skeleton'
 
 import { authClient } from '@/lib/auth-client'
 
 export function ProfileForm() {
   const t = useTranslations('settings.profile')
-  const { data: session } = authClient.useSession()
+  const { data: session, isPending } = authClient.useSession()
 
   const formSchema = React.useMemo(
     () =>
@@ -50,6 +51,18 @@ export function ProfileForm() {
       )
     },
   })
+
+  if (isPending) {
+    return (
+      <div className="w-full space-y-4">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <Skeleton className="h-10 w-full" />
+      </div>
+    )
+  }
 
   return (
     <div className="w-full">

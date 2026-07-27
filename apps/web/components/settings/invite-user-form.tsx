@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
+import { Skeleton } from '@workspace/ui/components/skeleton'
 import {
   Field,
   FieldError,
@@ -15,7 +16,7 @@ import {
 import { authClient } from '@/lib/auth-client'
 
 export function InviteUserForm() {
-  const { data: session } = authClient.useSession()
+  const { data: session, isPending } = authClient.useSession()
 
   const user = session?.user as { systemRole?: string } | undefined
   const role = user?.systemRole
@@ -26,22 +27,19 @@ export function InviteUserForm() {
       z.object({
         email: z.string().email('Informe um email válido.'),
       }),
-    [],
+    []
   )
 
   const form = useForm({
     defaultValues: { email: '' },
     validators: { onSubmit: formSchema },
     onSubmit: async ({ value }) => {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/invites`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ email: value.email }),
-        },
-      )
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/invites`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: value.email }),
+      })
 
       if (!res.ok) {
         const error = await res.json()
@@ -53,6 +51,16 @@ export function InviteUserForm() {
       form.reset()
     },
   })
+
+  if (isPending) {
+    return (
+      <div className="mt-8 space-y-3">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-4 w-72" />
+        <Skeleton className="h-10 w-full max-w-sm" />
+      </div>
+    )
+  }
 
   if (!session || !isAdmin) {
     return null

@@ -4,6 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { StatusBadge } from './status-badge'
 import { PriorityBadge } from './priority-badge'
+import { OwnerCell } from './owner-cell'
 
 export type ProjectRow = {
   id: string
@@ -15,6 +16,7 @@ export type ProjectRow = {
   createdAt: string
   updatedAt: string
   ownerId: string | null
+  owner: { id: string; name: string; image: string | null } | null
 }
 
 export const columns: ColumnDef<ProjectRow>[] = [
@@ -53,6 +55,14 @@ export const columns: ColumnDef<ProjectRow>[] = [
     cell: ({ row }) => {
       const priority = row.getValue('priority') as ProjectRow['priority']
       return <PriorityBadge priority={priority} />
+    },
+  },
+  {
+    accessorKey: 'owner',
+    header: 'Responsável',
+    cell: ({ row }) => {
+      const owner = row.getValue('owner') as ProjectRow['owner']
+      return <OwnerCell owner={owner} />
     },
   },
 ]

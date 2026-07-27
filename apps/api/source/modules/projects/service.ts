@@ -8,12 +8,23 @@ const slugify = (name: string): string =>
     .replace(/^-+|-+$/g, '')
 
 export const listAllProjects = async () => {
-  const projects = await db
-    .select()
+  const rows = await db
+    .select({
+      project: schema.project,
+      ownerId: schema.user.id,
+      ownerName: schema.user.name,
+      ownerImage: schema.user.image,
+    })
     .from(schema.project)
+    .leftJoin(schema.user, eq(schema.project.ownerId, schema.user.id))
     .orderBy(desc(schema.project.createdAt))
 
-  return projects
+  return rows.map(({ project, ownerId, ownerName, ownerImage }) => ({
+    ...project,
+    owner: ownerId
+      ? { id: ownerId, name: ownerName, image: ownerImage }
+      : null,
+  }))
 }
 
 export const createProject = async (

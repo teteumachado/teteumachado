@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file=.env source/index.ts",
-    "build": "tsc source/index.ts --outDir dist",
+    "build": "tsc --project tsconfig.json",
     "start": "NODE_ENV=production node dist/index.js",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"

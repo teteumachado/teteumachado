@@ -1,5 +1,4 @@
 import { Geist_Mono, Montserrat, Merriweather } from 'next/font/google'
-import Script from 'next/script'
 
 import '@workspace/ui/globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -48,7 +47,7 @@ export default function RootLayout({
       )}
     >
       <body>
-        <Script
+        <script
           id="schema-person"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -61,10 +60,10 @@ export default function RootLayout({
                 'https://instagram.com/mmatheusmachadoo',
                 'https://x.com/teteurocha28',
               ],
-            }),
+            }).replace(/</g, '\\u003c'),
           }}
         />
-        <Script
+        <script
           id="schema-website"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -73,7 +72,7 @@ export default function RootLayout({
               '@type': 'WebSite',
               name: 'Matheus Machado',
               url: 'https://matheusmachado.xyz',
-            }),
+            }).replace(/</g, '\\u003c'),
           }}
         />
         <ThemeProvider>

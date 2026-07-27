@@ -47,8 +47,8 @@ export function EditRoleDialog({ user }: EditRoleDialogProps) {
           toast.success(t('roleUpdated'))
           setOpen(false)
         },
-        onError: (err) => {
-          toast.error(err.message)
+        onError: () => {
+          toast.error(t('roleUpdateError'))
         },
       }
     )

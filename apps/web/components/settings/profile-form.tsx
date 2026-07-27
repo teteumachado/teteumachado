@@ -17,9 +17,11 @@ import { Input } from '@workspace/ui/components/input'
 import { Skeleton } from '@workspace/ui/components/skeleton'
 
 import { authClient } from '@/lib/auth-client'
+import { useIsClient } from '@/lib/use-is-client'
 
 export function ProfileForm() {
   const t = useTranslations('settings.profile')
+  const isClient = useIsClient()
   const { data: session, isPending } = authClient.useSession()
 
   const formSchema = React.useMemo(
@@ -52,7 +54,7 @@ export function ProfileForm() {
     },
   })
 
-  if (isPending) {
+  if (!isClient || isPending) {
     return (
       <div className="w-full space-y-4">
         <div className="space-y-2">

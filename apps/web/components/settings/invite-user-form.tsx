@@ -14,8 +14,10 @@ import {
   FieldLabel,
 } from '@workspace/ui/components/field'
 import { authClient } from '@/lib/auth-client'
+import { useIsClient } from '@/lib/use-is-client'
 
 export function InviteUserForm() {
+  const isClient = useIsClient()
   const { data: session, isPending } = authClient.useSession()
 
   const user = session?.user as { systemRole?: string } | undefined
@@ -52,7 +54,7 @@ export function InviteUserForm() {
     },
   })
 
-  if (isPending) {
+  if (!isClient || isPending) {
     return (
       <div className="mt-8 space-y-3">
         <Skeleton className="h-5 w-40" />

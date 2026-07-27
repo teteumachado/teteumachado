@@ -5,6 +5,7 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   type SortingState,
+  type Table as TanstackTable,
   type VisibilityState,
   flexRender,
   getCoreRowModel,
@@ -36,6 +37,7 @@ interface DataTableProps<TData, TValue> {
   filterKey?: string
   filterPlaceholder?: string
   toolbarActions?: React.ReactNode
+  additionalFilters?: (table: TanstackTable<TData>) => React.ReactNode
 }
 
 export function DataTable<TData, TValue>({
@@ -44,6 +46,7 @@ export function DataTable<TData, TValue>({
   filterKey,
   filterPlaceholder = 'Filtrar...',
   toolbarActions,
+  additionalFilters,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -90,6 +93,7 @@ export function DataTable<TData, TValue>({
             />
           </div>
         )}
+        {additionalFilters?.(table)}
         {toolbarActions}
       </div>
       <div className="overflow-hidden rounded-md border">

@@ -25,8 +25,32 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
 })
 
+const schemaPerson = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Matheus Machado',
+  url: 'https://matheusmachado.xyz',
+  sameAs: [
+    'https://instagram.com/mmatheusmachadoo',
+    'https://x.com/teteurocha28',
+  ],
+}
+
+const schemaWebsite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Matheus Machado',
+  url: 'https://matheusmachado.xyz',
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://matheusmachado.xyz'),
+  other: {
+    'script:ld+json': [
+      JSON.stringify(schemaPerson).replace(/</g, '\\u003c'),
+      JSON.stringify(schemaWebsite).replace(/</g, '\\u003c'),
+    ],
+  },
 }
 
 export default function RootLayout({
@@ -47,34 +71,6 @@ export default function RootLayout({
       )}
     >
       <body>
-        <script
-          id="schema-person"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Person',
-              name: 'Matheus Machado',
-              url: 'https://matheusmachado.xyz',
-              sameAs: [
-                'https://instagram.com/mmatheusmachadoo',
-                'https://x.com/teteurocha28',
-              ],
-            }).replace(/</g, '\\u003c'),
-          }}
-        />
-        <script
-          id="schema-website"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              name: 'Matheus Machado',
-              url: 'https://matheusmachado.xyz',
-            }).replace(/</g, '\\u003c'),
-          }}
-        />
         <ThemeProvider>
           <QueryProvider>
             {children}

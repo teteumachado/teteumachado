@@ -16,14 +16,14 @@ export default function TeamSettingsPage() {
   const t = useTranslations('settings.sidebar')
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="mb-6 text-2xl font-semibold tracking-tight">
-          {t('team')}
-        </h1>
+    <div>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight">
+        {t('team')}
+      </h1>
+      <div className="space-y-8">
+        <InviteUserForm />
         <UsersList />
       </div>
-      <InviteUserForm />
     </div>
   )
 }

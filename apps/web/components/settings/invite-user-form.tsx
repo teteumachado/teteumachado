@@ -8,6 +8,13 @@ import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
 import { Skeleton } from '@workspace/ui/components/skeleton'
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@workspace/ui/components/card'
+import {
   Field,
   FieldError,
   FieldGroup,
@@ -56,11 +63,19 @@ export function InviteUserForm() {
 
   if (!isClient || isPending) {
     return (
-      <div className="mt-8 space-y-3">
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-4 w-72" />
-        <Skeleton className="h-10 w-full max-w-sm" />
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Convidar usuário</CardTitle>
+          <CardDescription>
+            Envie um convite por email para que o usuário possa se registrar.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-72" />
+          <Skeleton className="h-10 w-full max-w-sm" />
+        </CardContent>
+      </Card>
     )
   }
 
@@ -69,59 +84,60 @@ export function InviteUserForm() {
   }
 
   return (
-    <div className="mt-8">
-      <h2 className="mb-1 text-lg font-semibold tracking-tight">
-        Convidar usuário
-      </h2>
-      <p className="mb-4 text-sm text-muted-foreground">
-        Envie um convite por email para que o usuário possa se registrar.
-      </p>
-
-      <div className="w-full max-w-sm">
-        <form
-          id="invite-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            form.handleSubmit()
-          }}
-        >
-          <FieldGroup>
-            <form.Field name="email">
-              {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
-                return (
-                  <Field data-invalid={isInvalid || undefined}>
-                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      aria-invalid={isInvalid || undefined}
-                      placeholder="email@exemplo.com"
-                      type="email"
-                      autoComplete="email"
-                    />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
-                  </Field>
-                )
-              }}
-            </form.Field>
-          </FieldGroup>
-        </form>
-        <Button
-          type="submit"
-          form="invite-form"
-          size="lg"
-          className="mt-4 w-full"
-        >
-          Enviar convite
-        </Button>
-      </div>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Convidar usuário</CardTitle>
+        <CardDescription>
+          Envie um convite por email para que o usuário possa se registrar.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="w-full max-w-sm">
+          <form
+            id="invite-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              form.handleSubmit()
+            }}
+          >
+            <FieldGroup>
+              <form.Field name="email">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field data-invalid={isInvalid || undefined}>
+                      <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        aria-invalid={isInvalid || undefined}
+                        placeholder="email@exemplo.com"
+                        type="email"
+                        autoComplete="email"
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              </form.Field>
+            </FieldGroup>
+          </form>
+          <Button
+            type="submit"
+            form="invite-form"
+            size="lg"
+            className="mt-4 w-full"
+          >
+            Enviar convite
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   )
 }

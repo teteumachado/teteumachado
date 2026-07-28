@@ -84,7 +84,7 @@ export function InviteUserForm() {
   }
 
   return (
-    <Card>
+    <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Convidar usuário</CardTitle>
         <CardDescription>

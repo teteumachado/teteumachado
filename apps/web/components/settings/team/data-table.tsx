@@ -55,7 +55,8 @@ export function DataTable<TData, TValue>({
   previousText,
   nextText,
 }: DataTableProps<TData, TValue>) {
-  const resolvedEmpty = noResultsText ?? emptyMessage ?? 'Nenhum item encontrado.'
+  const resolvedEmpty =
+    noResultsText ?? emptyMessage ?? 'Nenhum item encontrado.'
   const resolvedPrevious = previousText ?? previousLabel ?? 'Anterior'
   const resolvedNext = nextText ?? nextLabel ?? 'Próximo'
   const [sorting, setSorting] = React.useState<SortingState>([])

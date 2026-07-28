@@ -56,7 +56,9 @@ export function DataTable<TData, TValue>({
   previousText = 'Anterior',
   nextText = 'Próximo',
 }: DataTableProps<TData, TValue>) {
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [sorting, setSorting] = React.useState<SortingState>([
+    { id: 'status', desc: false },
+  ])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   )
@@ -85,9 +87,9 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="w-full">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center gap-4">
         {filterKey && (
-          <div className="relative flex-1">
+          <div className="relative">
             <IconSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={filterPlaceholder}
@@ -97,11 +99,12 @@ export function DataTable<TData, TValue>({
               onChange={(event) =>
                 table.getColumn(filterKey)?.setFilterValue(event.target.value)
               }
-              className="max-w-xs pl-9"
+              className="w-full max-w-xs min-w-[200px] pl-9"
             />
           </div>
         )}
         {additionalFilters?.(table)}
+        <div className="flex-1" />
         {toolbarActions}
       </div>
       <div className="overflow-hidden rounded-md border">

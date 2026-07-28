@@ -5,8 +5,8 @@ import { useProjects } from '@/http/get-projects'
 import { columns, type ProjectRow } from './columns'
 import { DataTable } from './data-table'
 import { CreateProjectDialog } from './create-dialog'
-import { STATUS_LABEL } from './status-badge'
-import { PRIORITY_LABEL } from './priority-badge'
+import { StatusBadge, STATUS_LABEL } from './status-badge'
+import { PriorityBadge, PRIORITY_LABEL } from './priority-badge'
 import {
   Select,
   SelectContent,
@@ -21,6 +21,10 @@ type FilterOption = {
   label: string
 }
 
+type StatusFilterValue = keyof typeof STATUS_LABEL
+
+type PriorityFilterValue = keyof typeof PRIORITY_LABEL
+
 function buildFilterOptions(
   allLabel: string,
   labels: Record<string, string>
@@ -31,18 +35,18 @@ function buildFilterOptions(
   ]
 }
 
-function FilterSelect<TData>({
+function StatusFilterSelect<TData>({
   table,
-  columnId,
   placeholder,
   options,
 }: {
   table: TanstackTable<TData>
-  columnId: string
   placeholder: string
   options: FilterOption[]
 }) {
-  const value = (table.getColumn(columnId)?.getFilterValue() as string) ?? 'all'
+  const columnId = 'status'
+  const rawValue = table.getColumn(columnId)?.getFilterValue()
+  const value = typeof rawValue === 'string' ? rawValue : 'all'
 
   return (
     <Select
@@ -54,12 +58,68 @@ function FilterSelect<TData>({
       }}
     >
       <SelectTrigger className="w-44" size="sm">
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder}>
+          {value === 'all' ? (
+            placeholder
+          ) : (
+            <StatusBadge status={value as StatusFilterValue} />
+          )}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.label}
+            {option.value === 'all' ? (
+              option.label
+            ) : (
+              <StatusBadge status={option.value as StatusFilterValue} />
+            )}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function PriorityFilterSelect<TData>({
+  table,
+  placeholder,
+  options,
+}: {
+  table: TanstackTable<TData>
+  placeholder: string
+  options: FilterOption[]
+}) {
+  const columnId = 'priority'
+  const rawValue = table.getColumn(columnId)?.getFilterValue()
+  const value = typeof rawValue === 'string' ? rawValue : 'all'
+
+  return (
+    <Select
+      value={value}
+      onValueChange={(next) => {
+        table
+          .getColumn(columnId)
+          ?.setFilterValue(next === 'all' ? undefined : next)
+      }}
+    >
+      <SelectTrigger className="w-44" size="sm">
+        <SelectValue placeholder={placeholder}>
+          {value === 'all' ? (
+            placeholder
+          ) : (
+            <PriorityBadge priority={value as PriorityFilterValue} />
+          )}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.value === 'all' ? (
+              option.label
+            ) : (
+              <PriorityBadge priority={option.value as PriorityFilterValue} />
+            )}
           </SelectItem>
         ))}
       </SelectContent>
@@ -91,15 +151,13 @@ export const ProjectsList = () => {
       toolbarActions={<CreateProjectDialog />}
       additionalFilters={(table) => (
         <>
-          <FilterSelect
+          <StatusFilterSelect
             table={table}
-            columnId="status"
             placeholder={t('allStatuses')}
             options={buildFilterOptions(t('allStatuses'), STATUS_LABEL)}
           />
-          <FilterSelect
+          <PriorityFilterSelect
             table={table}
-            columnId="priority"
             placeholder={t('allPriorities')}
             options={buildFilterOptions(t('allPriorities'), PRIORITY_LABEL)}
           />

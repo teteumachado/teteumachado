@@ -1,24 +1,32 @@
 'use client'
 
+import * as React from 'react'
 import { useForm } from '@tanstack/react-form'
 import { z } from 'zod'
 import { useRouter } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
 import { toast } from 'sonner'
 import { IconMail, IconLock } from '@tabler/icons-react'
 import { authClient } from '@/lib/auth-client'
-
-const formSchema = z.object({
-  email: z.string().email('Email must be valid.'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters.')
-    .max(32, 'Password must be at most 32 characters.'),
-})
+import { toFieldErrors } from '@/lib/form-errors'
 
 export function LoginForm() {
   const router = useRouter()
+  const t = useTranslations('auth.login')
+
+  const formSchema = React.useMemo(
+    () =>
+      z.object({
+        email: z.string().email(t('validation.email')),
+        password: z
+          .string()
+          .min(8, t('validation.passwordMin'))
+          .max(32, t('validation.passwordMax')),
+      }),
+    [t]
+  )
 
   const form = useForm({
     defaultValues: { email: '', password: '' },
@@ -34,7 +42,7 @@ export function LoginForm() {
             toast.error(context.error.message)
           },
           onSuccess() {
-            toast.success('Signed in successfully.')
+            toast.success(t('success'))
             router.push('/dashboard')
           },
         }
@@ -66,7 +74,7 @@ export function LoginForm() {
                     htmlFor={field.name}
                     className="text-sm font-medium tracking-tight text-foreground"
                   >
-                    Email
+                    {t('email')}
                   </label>
                   <div className="relative">
                     <IconMail className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -77,14 +85,17 @@ export function LoginForm() {
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid || undefined}
-                      placeholder="john@doe.com"
+                      placeholder={t('emailPlaceholder')}
                       autoComplete="email"
                       className="pl-8"
                     />
                   </div>
                   {isInvalid && (
                     <p className="text-xs text-destructive">
-                      {field.state.meta.errors.join(', ')}
+                      {toFieldErrors(field.state.meta.errors)
+                        .map((error) => error?.message)
+                        .filter(Boolean)
+                        .join(', ')}
                     </p>
                   )}
                 </div>
@@ -104,7 +115,7 @@ export function LoginForm() {
                     htmlFor={field.name}
                     className="text-sm font-medium tracking-tight text-foreground"
                   >
-                    Password
+                    {t('password')}
                   </label>
                   <div className="relative">
                     <IconLock className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -116,14 +127,17 @@ export function LoginForm() {
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid || undefined}
                       type="password"
-                      placeholder="Most secure password..."
+                      placeholder={t('passwordPlaceholder')}
                       autoComplete="current-password"
                       className="pl-8"
                     />
                   </div>
                   {isInvalid && (
                     <p className="text-xs text-destructive">
-                      {field.state.meta.errors.join(', ')}
+                      {toFieldErrors(field.state.meta.errors)
+                        .map((error) => error?.message)
+                        .filter(Boolean)
+                        .join(', ')}
                     </p>
                   )}
                 </div>
@@ -133,7 +147,7 @@ export function LoginForm() {
         </div>
       </form>
       <Button type="submit" form="login-form" size="lg" className="mt-6 w-full">
-        Sign in
+        {t('signIn')}
       </Button>
     </div>
   )

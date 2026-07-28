@@ -22,6 +22,7 @@ import {
 } from '@workspace/ui/components/field'
 import { authClient } from '@/lib/auth-client'
 import { useIsClient } from '@/lib/use-is-client'
+import { toFieldErrors } from '@/lib/form-errors'
 
 export function InviteUserForm() {
   const isClient = useIsClient()
@@ -120,7 +121,9 @@ export function InviteUserForm() {
                         autoComplete="email"
                       />
                       {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
+                        <FieldError
+                          errors={toFieldErrors(field.state.meta.errors)}
+                        />
                       )}
                     </Field>
                   )

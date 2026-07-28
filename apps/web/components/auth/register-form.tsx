@@ -4,6 +4,7 @@ import * as React from 'react'
 import { useForm } from '@tanstack/react-form'
 import { z } from 'zod'
 import { useRouter } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { Button } from '@workspace/ui/components/button'
 import { Input } from '@workspace/ui/components/input'
 import {
@@ -15,6 +16,7 @@ import {
 import { toast } from 'sonner'
 import { IconUser, IconMail, IconLock } from '@tabler/icons-react'
 import { authClient } from '@/lib/auth-client'
+import { toFieldErrors } from '@/lib/form-errors'
 
 export function RegisterForm({
   email,
@@ -24,6 +26,7 @@ export function RegisterForm({
   inviteToken: string
 }) {
   const router = useRouter()
+  const t = useTranslations('auth.register')
 
   const formSchema = React.useMemo(
     () =>
@@ -31,20 +34,20 @@ export function RegisterForm({
         .object({
           name: z
             .string()
-            .min(3, 'O nome deve ter pelo menos 3 caracteres')
-            .max(60, 'O nome deve ter no máximo 60 caracteres'),
-          email: z.string().email(),
+            .min(3, t('validation.nameMin'))
+            .max(60, t('validation.nameMax')),
+          email: z.string().email(t('validation.email')),
           password: z
             .string()
-            .min(8, 'A senha deve ter pelo menos 8 caracteres')
-            .max(32, 'A senha deve ter no máximo 32 caracteres'),
+            .min(8, t('validation.passwordMin'))
+            .max(32, t('validation.passwordMax')),
           confirmPassword: z.string(),
         })
         .refine((data) => data.password === data.confirmPassword, {
-          message: 'As senhas não conferem',
+          message: t('validation.passwordMatch'),
           path: ['confirmPassword'],
         }),
-    []
+    [t]
   )
 
   const form = useForm({
@@ -63,7 +66,7 @@ export function RegisterForm({
             toast.error(context.error.message)
           },
           onSuccess() {
-            toast.success('Conta criada com sucesso.')
+            toast.success(t('success'))
             router.push('/login')
           },
         }
@@ -88,7 +91,7 @@ export function RegisterForm({
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
                 <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>Nome</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('name')}</FieldLabel>
                   <div className="relative">
                     <IconUser className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -98,12 +101,16 @@ export function RegisterForm({
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid || undefined}
-                      placeholder="Seu nome"
+                      placeholder={t('namePlaceholder')}
                       autoComplete="name"
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      errors={toFieldErrors(field.state.meta.errors)}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -115,7 +122,7 @@ export function RegisterForm({
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
                 <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('email')}</FieldLabel>
                   <div className="relative">
                     <IconMail className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -125,13 +132,17 @@ export function RegisterForm({
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid || undefined}
-                      placeholder="email@exemplo.com"
+                      placeholder={t('emailPlaceholder')}
                       autoComplete="email"
                       readOnly
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      errors={toFieldErrors(field.state.meta.errors)}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -143,7 +154,7 @@ export function RegisterForm({
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
                 <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>Senha</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('password')}</FieldLabel>
                   <div className="relative">
                     <IconLock className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -154,12 +165,16 @@ export function RegisterForm({
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid || undefined}
                       type="password"
-                      placeholder="Mínimo 8 caracteres"
+                      placeholder={t('passwordPlaceholder')}
                       autoComplete="new-password"
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      errors={toFieldErrors(field.state.meta.errors)}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -171,7 +186,9 @@ export function RegisterForm({
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
                 <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>Confirmar senha</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('confirmPassword')}
+                  </FieldLabel>
                   <div className="relative">
                     <IconLock className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -182,12 +199,16 @@ export function RegisterForm({
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid || undefined}
                       type="password"
-                      placeholder="Repita a senha"
+                      placeholder={t('confirmPasswordPlaceholder')}
                       autoComplete="new-password"
                       className="pl-8"
                     />
                   </div>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      errors={toFieldErrors(field.state.meta.errors)}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -200,7 +221,7 @@ export function RegisterForm({
         size="lg"
         className="mt-6 w-full"
       >
-        Criar conta
+        {t('submit')}
       </Button>
     </div>
   )

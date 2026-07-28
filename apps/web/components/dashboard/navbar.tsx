@@ -31,6 +31,7 @@ export function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
   const t = useTranslations('dashboard.nav')
+  const userT = useTranslations('dashboard.user')
   const { data: session } = authClient.useSession()
   const user = session?.user
 
@@ -95,13 +96,15 @@ export function Navbar() {
             <Avatar size="sm">
               <AvatarImage
                 src={user?.image ?? undefined}
-                alt={user?.name ?? 'User avatar'}
+                alt={user?.name ?? userT('avatarAlt')}
               />
-              <AvatarFallback>{user?.name?.[0] ?? 'U'}</AvatarFallback>
+              <AvatarFallback>
+                {user?.name?.[0] ?? userT('fallbackInitial')}
+              </AvatarFallback>
             </Avatar>
             <div className="hidden text-left md:block">
               <p className="text-sm leading-tight font-medium">
-                {user?.name ?? 'User'}
+                {user?.name ?? userT('fallbackName')}
               </p>
               <p className="text-xs leading-tight text-muted-foreground">
                 {user?.email}
@@ -115,13 +118,15 @@ export function Navbar() {
                   <Avatar size="sm">
                     <AvatarImage
                       src={user?.image ?? undefined}
-                      alt={user?.name ?? 'User avatar'}
+                      alt={user?.name ?? userT('avatarAlt')}
                     />
-                    <AvatarFallback>{user?.name?.[0] ?? 'U'}</AvatarFallback>
+                    <AvatarFallback>
+                      {user?.name?.[0] ?? userT('fallbackInitial')}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">
-                      {user?.name ?? 'User'}
+                      {user?.name ?? userT('fallbackName')}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
                       {user?.email}
@@ -136,14 +141,14 @@ export function Navbar() {
                 onClick={() => router.push('/dashboard/settings')}
               >
                 <IconSettings className="size-4" />
-                Account
+                {userT('account')}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={handleSignOut}>
                 <IconLogout className="size-4" />
-                Sign out
+                {userT('signOut')}
               </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>

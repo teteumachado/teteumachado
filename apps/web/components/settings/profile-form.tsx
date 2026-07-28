@@ -18,6 +18,7 @@ import { Skeleton } from '@workspace/ui/components/skeleton'
 
 import { authClient } from '@/lib/auth-client'
 import { useIsClient } from '@/lib/use-is-client'
+import { toFieldErrors } from '@/lib/form-errors'
 
 export function ProfileForm() {
   const t = useTranslations('settings.profile')
@@ -93,7 +94,11 @@ export function ProfileForm() {
                     placeholder={t('namePlaceholder')}
                     autoComplete="name"
                   />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      errors={toFieldErrors(field.state.meta.errors)}
+                    />
+                  )}
                 </Field>
               )
             }}

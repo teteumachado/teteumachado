@@ -42,15 +42,40 @@
     "login": {
       "title": "Login",
       "email": "Email",
+      "emailPlaceholder": "joao@email.com",
       "password": "Senha",
+      "passwordPlaceholder": "Sua senha mais segura...",
       "signIn": "Entrar",
       "success": "Login realizado com sucesso.",
-      "error": "Email ou senha inválidos."
+      "error": "Email ou senha inválidos.",
+      "validation": {
+        "email": "O email deve ser válido.",
+        "passwordMin": "A senha deve ter pelo menos 8 caracteres.",
+        "passwordMax": "A senha deve ter no máximo 32 caracteres."
+      }
     },
     "register": {
       "title": "Criar conta",
       "missingToken": "Link de convite não encontrado.",
-      "invalidToken": "Convite inválido ou expirado."
+      "invalidToken": "Convite inválido ou expirado.",
+      "name": "Nome",
+      "namePlaceholder": "João Silva",
+      "email": "Email",
+      "emailPlaceholder": "joao@email.com",
+      "password": "Senha",
+      "passwordPlaceholder": "Sua senha mais segura...",
+      "confirmPassword": "Confirmar senha",
+      "confirmPasswordPlaceholder": "Repita a senha",
+      "submit": "Criar conta",
+      "success": "Conta criada com sucesso.",
+      "validation": {
+        "nameMin": "O nome deve ter pelo menos 3 caracteres.",
+        "nameMax": "O nome deve ter no máximo 60 caracteres.",
+        "email": "O email deve ser válido.",
+        "passwordMin": "A senha deve ter pelo menos 8 caracteres.",
+        "passwordMax": "A senha deve ter no máximo 32 caracteres.",
+        "passwordMatch": "As senhas não conferem."
+      }
     }
   },
   "dashboard": {
@@ -59,10 +84,24 @@
       "projects": "Projetos",
       "settings": "Configurações"
     },
+    "user": {
+      "account": "Conta",
+      "signOut": "Sair",
+      "avatarAlt": "Avatar do usuário",
+      "fallbackName": "Usuário",
+      "fallbackInitial": "U"
+    },
     "projects": {
       "filterByName": "Filtrar por nome...",
       "allStatuses": "Todos os status",
       "allPriorities": "Todas as prioridades",
+      "columns": {
+        "name": "Nome",
+        "description": "Descrição",
+        "status": "Status",
+        "priority": "Prioridade",
+        "owner": "Responsável"
+      },
       "owner": "Responsável",
       "noProjects": "Nenhum projeto encontrado.",
       "previous": "Anterior",

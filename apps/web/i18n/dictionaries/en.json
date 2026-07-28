@@ -42,15 +42,40 @@
     "login": {
       "title": "Login",
       "email": "Email",
+      "emailPlaceholder": "john@doe.com",
       "password": "Password",
+      "passwordPlaceholder": "Most secure password...",
       "signIn": "Sign in",
       "success": "Signed in successfully.",
-      "error": "Invalid email or password."
+      "error": "Invalid email or password.",
+      "validation": {
+        "email": "Email must be valid.",
+        "passwordMin": "Password must be at least 8 characters.",
+        "passwordMax": "Password must be at most 32 characters."
+      }
     },
     "register": {
       "title": "Create account",
       "missingToken": "Invite link not found.",
-      "invalidToken": "Invalid or expired invite."
+      "invalidToken": "Invalid or expired invite.",
+      "name": "Name",
+      "namePlaceholder": "John Doe",
+      "email": "Email",
+      "emailPlaceholder": "john@doe.com",
+      "password": "Password",
+      "passwordPlaceholder": "Most secure password...",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat password",
+      "submit": "Create account",
+      "success": "Account created successfully.",
+      "validation": {
+        "nameMin": "Name must be at least 3 characters.",
+        "nameMax": "Name must be at most 60 characters.",
+        "email": "Email must be valid.",
+        "passwordMin": "Password must be at least 8 characters.",
+        "passwordMax": "Password must be at most 32 characters.",
+        "passwordMatch": "Passwords do not match."
+      }
     }
   },
   "dashboard": {
@@ -59,10 +84,24 @@
       "projects": "Projects",
       "settings": "Settings"
     },
+    "user": {
+      "account": "Account",
+      "signOut": "Sign out",
+      "avatarAlt": "User avatar",
+      "fallbackName": "User",
+      "fallbackInitial": "U"
+    },
     "projects": {
       "filterByName": "Filter by name...",
       "allStatuses": "All statuses",
       "allPriorities": "All priorities",
+      "columns": {
+        "name": "Name",
+        "description": "Description",
+        "status": "Status",
+        "priority": "Priority",
+        "owner": "Owner"
+      },
       "owner": "Owner",
       "noProjects": "No projects found.",
       "previous": "Previous",

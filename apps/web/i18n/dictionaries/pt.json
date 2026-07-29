@@ -82,6 +82,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "projects": "Projetos",
+      "contacts": "Contatos",
       "settings": "Configurações"
     },
     "user": {
@@ -95,6 +96,10 @@
       "filterByName": "Filtrar por nome...",
       "allStatuses": "Todos os status",
       "allPriorities": "Todas as prioridades",
+      "view": {
+        "table": "Tabela",
+        "board": "Kanban"
+      },
       "columns": {
         "name": "Nome",
         "description": "Descrição",
@@ -108,6 +113,60 @@
       "next": "Próximo",
       "loading": "carregando...",
       "error": "erro"
+    },
+    "contacts": {
+      "filterByName": "Buscar nome, email ou empresa...",
+      "allStatuses": "Todos os status",
+      "view": {
+        "table": "Tabela",
+        "board": "Kanban"
+      },
+      "columns": {
+        "name": "Nome",
+        "email": "Email",
+        "company": "Empresa",
+        "source": "Origem",
+        "status": "Status",
+        "actions": "Ações"
+      },
+      "noContacts": "Nenhum contato encontrado.",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "loading": "carregando...",
+      "error": "erro",
+      "form": {
+        "newContact": "Novo Contato",
+        "editTitle": "Editar contato",
+        "name": "Nome",
+        "namePlaceholder": "Nome do contato",
+        "nameMin": "Mínimo de 2 caracteres",
+        "email": "Email",
+        "emailPlaceholder": "contato@email.com",
+        "emailInvalid": "Email inválido",
+        "phone": "Telefone",
+        "phonePlaceholder": "+55 79 99999-9999",
+        "company": "Empresa",
+        "companyPlaceholder": "Nome da empresa",
+        "source": "Origem",
+        "sourcePlaceholder": "De onde veio?",
+        "status": "Status",
+        "notes": "Anotações",
+        "notesPlaceholder": "Anotações opcionais",
+        "cancel": "Cancelar",
+        "create": "Criar",
+        "save": "Salvar",
+        "saving": "Salvando...",
+        "created": "Contato criado com sucesso.",
+        "updated": "Contato atualizado com sucesso."
+      },
+      "delete": {
+        "title": "Remover contato",
+        "description": "Tem certeza que deseja remover {name}? Esta ação não pode ser desfeita.",
+        "cancel": "Cancelar",
+        "remove": "Remover",
+        "removing": "Removendo...",
+        "deleted": "Contato removido com sucesso."
+      }
     }
   },
   "settings": {

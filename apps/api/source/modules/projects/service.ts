@@ -27,6 +27,22 @@ export const listAllProjects = async () => {
   }))
 }
 
+export const updateProject = async (
+  id: string,
+  data: {
+    status?: 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
+    priority?: 'urgent' | 'high' | 'medium' | 'low'
+  },
+) => {
+  const [project] = await db
+    .update(schema.project)
+    .set(data)
+    .where(eq(schema.project.id, id))
+    .returning()
+
+  return project ?? null
+}
+
 export const createProject = async (
   data: {
     name: string

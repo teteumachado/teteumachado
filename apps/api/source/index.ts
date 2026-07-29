@@ -11,6 +11,7 @@ import { env } from '@config'
 import { authPlugin } from './plugins/auth'
 import { rateLimitPlugin } from './plugins/rate-limit'
 import { projectsRoutes } from './modules/projects/route'
+import { contactsRoutes } from './modules/contacts/route'
 import { invitesRoutes } from './modules/invites/route'
 import { usersRoutes } from './modules/users/route'
 
@@ -52,6 +53,7 @@ app.get('/health', async () => {
 await app.register(authPlugin)
 await app.register(invitesRoutes)
 await app.register(projectsRoutes)
+await app.register(contactsRoutes)
 await app.register(usersRoutes)
 
 await app.listen({ port: env.PORT })

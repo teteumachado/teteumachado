@@ -30,4 +30,15 @@ export const createProjectSchema = z.object({
   priority: prioritySchema.optional(),
 })
 
+export const updateProjectSchema = z.object({
+  status: z
+    .enum(['backlog', 'planned', 'in_progress', 'completed', 'canceled'])
+    .optional(),
+  priority: prioritySchema.optional(),
+})
+
+export const projectParamsSchema = z.object({
+  id: z.string(),
+})
+
 export const projectsListResponseSchema = z.array(projectResponseSchema)

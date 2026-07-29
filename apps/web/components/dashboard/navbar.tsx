@@ -24,6 +24,7 @@ import {
   IconFolders,
   IconLogout,
   IconSettings,
+  IconUsers,
 } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
@@ -45,6 +46,11 @@ export function Navbar() {
       name: t('projects'),
       href: '/dashboard/projects',
       icon: <IconFolders size={18} />,
+    },
+    {
+      name: t('contacts'),
+      href: '/dashboard/contacts',
+      icon: <IconUsers size={18} />,
     },
     {
       name: t('settings'),

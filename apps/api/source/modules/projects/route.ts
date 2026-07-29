@@ -6,10 +6,16 @@ import { z } from 'zod'
 import {
   createProjectSchema,
   projectResponseSchema,
+  updateProjectSchema,
+  projectParamsSchema,
 } from '@workspace/transactional/schemas'
 import * as service from './service'
 
 const unauthorizedResponse = z.object({
+  message: z.string(),
+})
+
+const notFoundResponse = z.object({
   message: z.string(),
 })
 
@@ -62,6 +68,40 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       )
 
       return reply.status(201).send(project)
+    },
+  })
+
+  app.route({
+    method: 'PATCH',
+    url: '/projects/:id',
+    schema: {
+      params: projectParamsSchema,
+      body: updateProjectSchema,
+      response: {
+        200: projectResponseSchema,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.updateProject(
+        request.params.id,
+        request.body,
+      )
+
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      return project
     },
   })
 }

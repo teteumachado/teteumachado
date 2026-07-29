@@ -82,6 +82,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "projects": "Projects",
+      "contacts": "Contacts",
       "settings": "Settings"
     },
     "user": {
@@ -95,6 +96,10 @@
       "filterByName": "Filter by name...",
       "allStatuses": "All statuses",
       "allPriorities": "All priorities",
+      "view": {
+        "table": "Table",
+        "board": "Board"
+      },
       "columns": {
         "name": "Name",
         "description": "Description",
@@ -108,6 +113,60 @@
       "next": "Next",
       "loading": "loading...",
       "error": "error"
+    },
+    "contacts": {
+      "filterByName": "Search name, email or company...",
+      "allStatuses": "All statuses",
+      "view": {
+        "table": "Table",
+        "board": "Board"
+      },
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "company": "Company",
+        "source": "Source",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "noContacts": "No contacts found.",
+      "previous": "Previous",
+      "next": "Next",
+      "loading": "loading...",
+      "error": "error",
+      "form": {
+        "newContact": "New Contact",
+        "editTitle": "Edit contact",
+        "name": "Name",
+        "namePlaceholder": "Contact name",
+        "nameMin": "Minimum of 2 characters",
+        "email": "Email",
+        "emailPlaceholder": "contact@email.com",
+        "emailInvalid": "Invalid email",
+        "phone": "Phone",
+        "phonePlaceholder": "+55 79 99999-9999",
+        "company": "Company",
+        "companyPlaceholder": "Company name",
+        "source": "Source",
+        "sourcePlaceholder": "Where did they come from?",
+        "status": "Status",
+        "notes": "Notes",
+        "notesPlaceholder": "Optional notes",
+        "cancel": "Cancel",
+        "create": "Create",
+        "save": "Save",
+        "saving": "Saving...",
+        "created": "Contact created successfully.",
+        "updated": "Contact updated successfully."
+      },
+      "delete": {
+        "title": "Remove contact",
+        "description": "Are you sure you want to remove {name}? This action cannot be undone.",
+        "cancel": "Cancel",
+        "remove": "Remove",
+        "removing": "Removing...",
+        "deleted": "Contact removed successfully."
+      }
     }
   },
   "settings": {

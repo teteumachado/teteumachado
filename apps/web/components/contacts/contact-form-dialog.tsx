@@ -28,6 +28,14 @@ import {
   SelectContent,
   SelectItem,
 } from '@workspace/ui/components/select'
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@workspace/ui/components/combobox'
 import { useCreateContact } from '@/http/create-contact'
 import { useUpdateContact } from '@/http/update-contact'
 import { useProjects } from '@/http/get-projects'
@@ -54,7 +62,8 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
   const [status, setStatus] = useState<ContactStatus>(contact?.status ?? 'new')
   const [projectId, setProjectId] = useState(contact?.projectId ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const { data: projects } = useProjects()
+  const { data: projects = [] } = useProjects()
+  const selectedProject = projects.find((p) => p.id === projectId) ?? null
 
   const createContact = useCreateContact()
   const updateContact = useUpdateContact()
@@ -216,24 +225,27 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
             </Field>
             <Field>
               <FieldLabel htmlFor="contact-project">{t('project')}</FieldLabel>
-              <Select
-                value={projectId}
-                onValueChange={(value) => setProjectId(value ?? '')}
+              <Combobox
+                items={projects}
+                value={selectedProject}
+                onValueChange={(project) => setProjectId(project?.id ?? '')}
+                itemToStringValue={(project) => project.name}
               >
-                <SelectTrigger className="w-full" id="contact-project">
-                  {projectId
-                    ? projects?.find((p) => p.id === projectId)?.name ?? t('projectPlaceholder')
-                    : t('projectPlaceholder')}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">{t('noProject')}</SelectItem>
-                  {projects?.map((project) => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <ComboboxInput
+                  id="contact-project"
+                  placeholder={t('projectPlaceholder')}
+                />
+                <ComboboxContent>
+                  <ComboboxEmpty>{t('noProject')}</ComboboxEmpty>
+                  <ComboboxList>
+                    {(project) => (
+                      <ComboboxItem key={project.id} value={project}>
+                        {project.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
             </Field>
             <Field>
               <FieldLabel htmlFor="contact-notes">{t('notes')}</FieldLabel>

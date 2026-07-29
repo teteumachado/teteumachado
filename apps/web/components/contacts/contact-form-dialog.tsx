@@ -30,6 +30,7 @@ import {
 } from '@workspace/ui/components/select'
 import { useCreateContact } from '@/http/create-contact'
 import { useUpdateContact } from '@/http/update-contact'
+import { useProjects } from '@/http/get-projects'
 import { StatusBadge, STATUS_LABEL } from './status-badge'
 import type { ContactRow } from './columns'
 
@@ -51,7 +52,9 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
   const [source, setSource] = useState(contact?.source ?? '')
   const [notes, setNotes] = useState(contact?.notes ?? '')
   const [status, setStatus] = useState<ContactStatus>(contact?.status ?? 'new')
+  const [projectId, setProjectId] = useState(contact?.projectId ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const { data: projects } = useProjects()
 
   const createContact = useCreateContact()
   const updateContact = useUpdateContact()
@@ -79,6 +82,7 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
       source: source || null,
       notes: notes || null,
       status,
+      projectId: projectId || null,
     }
 
     const onSuccess = () => {
@@ -92,6 +96,7 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
         setSource('')
         setNotes('')
         setStatus('new')
+        setProjectId('')
       }
     }
     const onError = (err: Error) => toast.error(err.message)
@@ -204,6 +209,27 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
                   ).map((key) => (
                     <SelectItem key={key} value={key}>
                       <StatusBadge status={key} />
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="contact-project">{t('project')}</FieldLabel>
+              <Select
+                value={projectId}
+                onValueChange={(value) => setProjectId(value ?? '')}
+              >
+                <SelectTrigger className="w-full" id="contact-project">
+                  {projectId
+                    ? projects?.find((p) => p.id === projectId)?.name ?? t('projectPlaceholder')
+                    : t('projectPlaceholder')}
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">{t('noProject')}</SelectItem>
+                  {projects?.map((project) => (
+                    <SelectItem key={project.id} value={project.id}>
+                      {project.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

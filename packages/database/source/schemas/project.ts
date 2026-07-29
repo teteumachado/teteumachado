@@ -3,6 +3,7 @@ import { pgTable, text, timestamp, index } from 'drizzle-orm/pg-core'
 
 import { user } from './auth.js'
 import { projectMember } from './project-member.js'
+import { contact } from './contact.js'
 
 export const project = pgTable(
   'project',
@@ -39,4 +40,5 @@ export const projectRelations = relations(project, ({ one, many }) => ({
     references: [user.id],
   }),
   members: many(projectMember),
+  contacts: many(contact),
 }))

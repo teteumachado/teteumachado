@@ -19,6 +19,7 @@ export type ContactRow = {
   createdAt: string
   updatedAt: string
   ownerId: string | null
+  projectId: string | null
 }
 
 function NameHeader({ column }: { column: Column<ContactRow, unknown> }) {

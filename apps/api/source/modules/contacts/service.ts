@@ -11,6 +11,7 @@ type CreateContactData = {
   source?: string | null
   notes?: string | null
   status?: ContactStatus
+  projectId?: string | null
 }
 
 type UpdateContactData = Partial<CreateContactData>
@@ -38,6 +39,7 @@ export const createContact = async (
       source: data.source ?? null,
       notes: data.notes ?? null,
       status: data.status ?? 'new',
+      projectId: data.projectId ?? null,
       ownerId,
     })
     .returning()

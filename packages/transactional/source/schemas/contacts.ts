@@ -20,6 +20,7 @@ export const contactResponseSchema = z.object({
   createdAt: z.union([z.string(), z.date()]),
   updatedAt: z.union([z.string(), z.date()]),
   ownerId: z.string().nullable(),
+  projectId: z.string().nullable(),
 })
 
 export const createContactSchema = z.object({
@@ -30,6 +31,7 @@ export const createContactSchema = z.object({
   source: z.string().max(100).nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
   status: contactStatusSchema.optional(),
+  projectId: z.string().nullable().optional(),
 })
 
 export const updateContactSchema = createContactSchema.partial()

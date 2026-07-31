@@ -229,6 +229,7 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
                 items={projects}
                 value={selectedProject}
                 onValueChange={(project) => setProjectId(project?.id ?? '')}
+                itemToStringLabel={(project) => project.name}
                 itemToStringValue={(project) => project.name}
               >
                 <ComboboxInput

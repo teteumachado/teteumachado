@@ -16,6 +16,7 @@ const navMap = {
   dashboard: { href: '/dashboard' },
   projects: { href: '/dashboard/projects' },
   blog: { href: '/dashboard/blog' },
+  contacts: { href: '/dashboard/contacts' },
   settings: { href: '/dashboard/settings' },
 } as const
 

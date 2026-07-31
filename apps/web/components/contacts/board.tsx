@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { IconFolder, IconBuilding } from '@tabler/icons-react'
+import { Badge } from '@workspace/ui/components/badge'
 import { useContacts } from '@/http/get-contacts'
 import { useProjects } from '@/http/get-projects'
 import { useUpdateContact } from '@/http/update-contact'
@@ -41,6 +43,9 @@ export const ContactsBoard = () => {
     id: string
     name: string
   }[]
+  const projectNameById = new Map(
+    projects.map((project) => [project.id, project.name])
+  )
   const projectOptions = [
     { value: 'all', label: t('allProjects') },
     ...projects.map((project) => ({ value: project.id, label: project.name })),
@@ -107,6 +112,11 @@ export const ContactsBoard = () => {
         renderCard={(contact: ContactRow) => (
           <Card
             contact={contact}
+            projectName={
+              contact.projectId
+                ? projectNameById.get(contact.projectId)
+                : undefined
+            }
             onStatusChange={(status) => handleStatusChange(contact, status)}
           />
         )}
@@ -117,16 +127,30 @@ export const ContactsBoard = () => {
 
 function Card({
   contact,
+  projectName,
   onStatusChange,
 }: {
   contact: ContactRow
+  projectName?: string
   onStatusChange: (status: ContactStatus) => void
 }) {
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
       <p className="truncate font-medium">{contact.name}</p>
+      {projectName && (
+        <div className="mt-1">
+          <Badge
+            variant="outline"
+            className="gap-1 border-border/60 bg-muted/50 text-muted-foreground"
+          >
+            <IconFolder className="size-3" data-icon="inline-start" />
+            {projectName}
+          </Badge>
+        </div>
+      )}
       {contact.company && (
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground">
+          <IconBuilding className="size-3 shrink-0" />
           {contact.company}
         </p>
       )}

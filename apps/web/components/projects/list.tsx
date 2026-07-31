@@ -139,7 +139,7 @@ export const ProjectsList = () => {
   const router = useRouter()
   const pathname = usePathname()
   const { data, isLoading, error, isError } = useProjects()
-  const view = searchParams.get('view') ?? 'table'
+  const view = searchParams.get('view') ?? 'kanban'
 
   if (isLoading)
     return <p className="text-sm text-muted-foreground">{t('loading')}</p>
@@ -158,20 +158,20 @@ export const ProjectsList = () => {
         <Button
           variant="ghost"
           size="sm"
-          className={cn(view === 'table' && 'bg-muted')}
-          onClick={() => router.push(pathname + '?view=table')}
-        >
-          <IconTable className="size-4" />
-          {t('view.table')}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
           className={cn(view === 'kanban' && 'bg-muted')}
           onClick={() => router.push(pathname + '?view=kanban')}
         >
           <IconLayoutKanban className="size-4" />
           {t('view.board')}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cn(view === 'table' && 'bg-muted')}
+          onClick={() => router.push(pathname + '?view=table')}
+        >
+          <IconTable className="size-4" />
+          {t('view.table')}
         </Button>
       </div>
       {view === 'table' ? (

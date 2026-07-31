@@ -4,11 +4,13 @@ import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { useContacts } from '@/http/get-contacts'
+import { useProjects } from '@/http/get-projects'
 import { useUpdateContact } from '@/http/update-contact'
 import { StatusBadge, STATUS_LABEL } from './status-badge'
 import { ContactFormDialog } from './contact-form-dialog'
 import { KanbanBoard, KanbanStatusSelect } from '@/components/kanban/board'
 import { KanbanSearchInput } from '@/components/kanban/search-input'
+import { ProjectFilterSelect } from './project-filter-select'
 import type { ContactRow } from './columns'
 
 type ContactStatus = keyof typeof STATUS_LABEL
@@ -30,19 +32,32 @@ const STATUS_OPTIONS = COLUMNS.map(({ id, label }) => ({
 export const ContactsBoard = () => {
   const t = useTranslations('dashboard.contacts')
   const { data, isLoading, error, isError } = useContacts()
+  const { data: projectsData } = useProjects()
   const { mutate } = useUpdateContact()
   const [search, setSearch] = useState('')
+  const [projectFilter, setProjectFilter] = useState('all')
+
+  const projects = (Array.isArray(projectsData) ? projectsData : []) as {
+    id: string
+    name: string
+  }[]
+  const projectOptions = [
+    { value: 'all', label: t('allProjects') },
+    ...projects.map((project) => ({ value: project.id, label: project.name })),
+  ]
 
   const grouped = useMemo(() => {
     const query = search.trim().toLowerCase()
     const rows = (Array.isArray(data) ? data : []) as ContactRow[]
-    const filtered = query
-      ? rows.filter((row) =>
-          [row.name, row.email, row.company].some((field) =>
-            (field ?? '').toLowerCase().includes(query)
-          )
-        )
-      : rows
+    const filtered = rows.filter((row) => {
+      if (projectFilter !== 'all' && row.projectId !== projectFilter) {
+        return false
+      }
+      if (!query) return true
+      return [row.name, row.email, row.company].some((field) =>
+        (field ?? '').toLowerCase().includes(query)
+      )
+    })
 
     const map = new Map<ContactStatus, ContactRow[]>()
     for (const col of COLUMNS) map.set(col.id, [])
@@ -54,23 +69,21 @@ export const ContactsBoard = () => {
       title: <StatusBadge status={col.id} />,
       items: map.get(col.id) ?? [],
     }))
-  }, [data, search])
+  }, [data, search, projectFilter])
 
   const handleStatusChange = (contact: ContactRow, status: ContactStatus) => {
     mutate(
       { id: contact.id, data: { status } },
       {
         onError: (err) => toast.error(err.message),
-      },
+      }
     )
   }
 
   if (isLoading)
     return <p className="text-sm text-muted-foreground">carregando...</p>
   if (isError)
-    return (
-      <p className="text-sm text-destructive">erro: {error.message}</p>
-    )
+    return <p className="text-sm text-destructive">erro: {error.message}</p>
 
   return (
     <div className="space-y-4">
@@ -79,6 +92,12 @@ export const ContactsBoard = () => {
           value={search}
           onChange={setSearch}
           placeholder={t('filterByName')}
+        />
+        <ProjectFilterSelect
+          value={projectFilter}
+          onChange={setProjectFilter}
+          placeholder={t('allProjects')}
+          options={projectOptions}
         />
         <div className="flex-1" />
         <ContactFormDialog />
@@ -105,14 +124,14 @@ function Card({
 }) {
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
-      <p className="font-medium truncate">{contact.name}</p>
+      <p className="truncate font-medium">{contact.name}</p>
       {contact.company && (
-        <p className="text-xs text-muted-foreground truncate">
+        <p className="truncate text-xs text-muted-foreground">
           {contact.company}
         </p>
       )}
       {contact.email && (
-        <p className="text-xs text-muted-foreground truncate">
+        <p className="truncate text-xs text-muted-foreground">
           {contact.email}
         </p>
       )}

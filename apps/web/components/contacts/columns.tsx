@@ -37,6 +37,11 @@ function CompanyHeader({ column }: { column: Column<ContactRow, unknown> }) {
   return <DataTableColumnHeader column={column} title={t('company')} />
 }
 
+function ProjectHeader() {
+  const t = useTranslations('dashboard.contacts.columns')
+  return t('project')
+}
+
 function SourceHeader() {
   const t = useTranslations('dashboard.contacts.columns')
   return t('source')
@@ -52,7 +57,9 @@ function ActionsHeader() {
   return t('actions')
 }
 
-export const columns: ColumnDef<ContactRow>[] = [
+export const createColumns = (
+  projectNameById: Map<string, string>
+): ColumnDef<ContactRow>[] => [
   {
     accessorKey: 'name',
     header: ({ column }) => <NameHeader column={column} />,
@@ -71,6 +78,17 @@ export const columns: ColumnDef<ContactRow>[] = [
     cell: ({ row }) => {
       const company = row.getValue('company') as string | null
       return <span className="text-muted-foreground">{company ?? '—'}</span>
+    },
+  },
+  {
+    accessorKey: 'projectId',
+    filterFn: (row, _columnId, filterValue) =>
+      row.getValue('projectId') === filterValue,
+    header: () => <ProjectHeader />,
+    cell: ({ row }) => {
+      const projectId = row.getValue('projectId') as string | null
+      const name = projectId ? projectNameById.get(projectId) : undefined
+      return <span className="text-muted-foreground">{name ?? '—'}</span>
     },
   },
   {

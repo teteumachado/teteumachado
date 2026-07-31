@@ -117,6 +117,7 @@
     "contacts": {
       "filterByName": "Buscar nome, email ou empresa...",
       "allStatuses": "Todos os status",
+      "allProjects": "Todos os projetos",
       "view": {
         "table": "Tabela",
         "board": "Kanban"
@@ -125,6 +126,7 @@
         "name": "Nome",
         "email": "Email",
         "company": "Empresa",
+        "project": "Projeto",
         "source": "Origem",
         "status": "Status",
         "actions": "Ações"

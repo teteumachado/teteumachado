@@ -117,6 +117,7 @@
     "contacts": {
       "filterByName": "Search name, email or company...",
       "allStatuses": "All statuses",
+      "allProjects": "All projects",
       "view": {
         "table": "Table",
         "board": "Board"
@@ -125,6 +126,7 @@
         "name": "Name",
         "email": "Email",
         "company": "Company",
+        "project": "Project",
         "source": "Source",
         "status": "Status",
         "actions": "Actions"

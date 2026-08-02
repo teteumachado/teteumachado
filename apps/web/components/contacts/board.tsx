@@ -159,6 +159,11 @@ function Card({
           {contact.email}
         </p>
       )}
+      {contact.phone && (
+        <p className="truncate text-xs text-muted-foreground">
+          {contact.phone}
+        </p>
+      )}
       <div className="mt-2">
         <KanbanStatusSelect
           value={contact.status}

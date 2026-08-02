@@ -102,6 +102,7 @@ export const ContactsBoard = () => {
           value={projectFilter}
           onChange={setProjectFilter}
           placeholder={t('allProjects')}
+          emptyText={t('noProjects')}
           options={projectOptions}
         />
         <div className="flex-1" />

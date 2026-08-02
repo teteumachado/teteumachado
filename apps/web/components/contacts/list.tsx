@@ -163,6 +163,7 @@ export const ContactsList = () => {
                       ?.setFilterValue(next === 'all' ? undefined : next)
                   }
                   placeholder={t('allProjects')}
+                  emptyText={t('noProjects')}
                   options={projectOptions}
                 />
               </>

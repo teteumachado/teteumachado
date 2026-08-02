@@ -58,76 +58,85 @@ function ActionsHeader() {
 }
 
 export const createColumns = (
-  projectNameById: Map<string, string>
-): ColumnDef<ContactRow>[] => [
-  {
-    accessorKey: 'name',
-    header: ({ column }) => <NameHeader column={column} />,
-  },
-  {
-    accessorKey: 'email',
-    header: () => <EmailHeader />,
-    cell: ({ row }) => {
-      const email = row.getValue('email') as string | null
-      return <span className="text-muted-foreground">{email ?? '—'}</span>
+  projectNameById: Map<string, string>,
+  options: { hideProjectColumn?: boolean } = {}
+): ColumnDef<ContactRow>[] => {
+  const columns: ColumnDef<ContactRow>[] = [
+    {
+      accessorKey: 'name',
+      header: ({ column }) => <NameHeader column={column} />,
     },
-  },
-  {
-    accessorKey: 'company',
-    header: ({ column }) => <CompanyHeader column={column} />,
-    cell: ({ row }) => {
-      const company = row.getValue('company') as string | null
-      return <span className="text-muted-foreground">{company ?? '—'}</span>
+    {
+      accessorKey: 'email',
+      header: () => <EmailHeader />,
+      cell: ({ row }) => {
+        const email = row.getValue('email') as string | null
+        return <span className="text-muted-foreground">{email ?? '—'}</span>
+      },
     },
-  },
-  {
-    accessorKey: 'projectId',
-    filterFn: (row, _columnId, filterValue) =>
-      row.getValue('projectId') === filterValue,
-    header: () => <ProjectHeader />,
-    cell: ({ row }) => {
-      const projectId = row.getValue('projectId') as string | null
-      const name = projectId ? projectNameById.get(projectId) : undefined
-      return <span className="text-muted-foreground">{name ?? '—'}</span>
+    {
+      accessorKey: 'company',
+      header: ({ column }) => <CompanyHeader column={column} />,
+      cell: ({ row }) => {
+        const company = row.getValue('company') as string | null
+        return <span className="text-muted-foreground">{company ?? '—'}</span>
+      },
     },
-  },
-  {
-    accessorKey: 'source',
-    header: () => <SourceHeader />,
-    cell: ({ row }) => {
-      const source = row.getValue('source') as string | null
-      return <span className="text-muted-foreground">{source ?? '—'}</span>
+    {
+      accessorKey: 'source',
+      header: () => <SourceHeader />,
+      cell: ({ row }) => {
+        const source = row.getValue('source') as string | null
+        return <span className="text-muted-foreground">{source ?? '—'}</span>
+      },
     },
-  },
-  {
-    accessorKey: 'status',
-    enableSorting: true,
-    sortingFn: (rowA, rowB) => {
-      const order = {
-        new: 0,
-        contacted: 1,
-        qualified: 2,
-        converted: 3,
-        lost: 4,
-      }
-      const a = rowA.getValue('status') as keyof typeof order
-      const b = rowB.getValue('status') as keyof typeof order
-      return order[a] - order[b]
+    {
+      accessorKey: 'status',
+      enableSorting: true,
+      sortingFn: (rowA, rowB) => {
+        const order = {
+          new: 0,
+          contacted: 1,
+          qualified: 2,
+          converted: 3,
+          lost: 4,
+        }
+        const a = rowA.getValue('status') as keyof typeof order
+        const b = rowB.getValue('status') as keyof typeof order
+        return order[a] - order[b]
+      },
+      header: ({ column }) => <StatusHeader column={column} />,
+      cell: ({ row }) => {
+        const status = row.getValue('status') as ContactRow['status']
+        return <StatusBadge status={status} />
+      },
     },
-    header: ({ column }) => <StatusHeader column={column} />,
-    cell: ({ row }) => {
-      const status = row.getValue('status') as ContactRow['status']
-      return <StatusBadge status={status} />
+    {
+      id: 'actions',
+      header: () => <ActionsHeader />,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1">
+          <ContactFormDialog contact={row.original} />
+          <DeleteContactDialog contact={row.original} />
+        </div>
+      ),
     },
-  },
-  {
-    id: 'actions',
-    header: () => <ActionsHeader />,
-    cell: ({ row }) => (
-      <div className="flex items-center gap-1">
-        <ContactFormDialog contact={row.original} />
-        <DeleteContactDialog contact={row.original} />
-      </div>
-    ),
-  },
-]
+  ]
+
+  if (!options.hideProjectColumn) {
+    const projectColumn: ColumnDef<ContactRow> = {
+      accessorKey: 'projectId',
+      filterFn: (row, _columnId, filterValue) =>
+        row.getValue('projectId') === filterValue,
+      header: () => <ProjectHeader />,
+      cell: ({ row }) => {
+        const projectId = row.getValue('projectId') as string | null
+        const name = projectId ? projectNameById.get(projectId) : undefined
+        return <span className="text-muted-foreground">{name ?? '—'}</span>
+      },
+    }
+    columns.splice(3, 0, projectColumn)
+  }
+
+  return columns
+}

@@ -46,11 +46,21 @@ type ContactStatus = keyof typeof STATUS_LABEL
 
 type ContactFormDialogProps = {
   contact?: ContactRow
+  defaultProjectId?: string
+  disableProjectSelect?: boolean
 }
 
-export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
+export const ContactFormDialog = ({
+  contact,
+  defaultProjectId,
+  disableProjectSelect,
+}: ContactFormDialogProps) => {
   const t = useTranslations('dashboard.contacts.form')
   const isEditing = !!contact
+
+  const initialProjectId = isEditing
+    ? (contact.projectId ?? '')
+    : (defaultProjectId ?? '')
 
   const [open, setOpen] = useState(false)
   const [name, setName] = useState(contact?.name ?? '')
@@ -60,7 +70,7 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
   const [source, setSource] = useState(contact?.source ?? '')
   const [notes, setNotes] = useState(contact?.notes ?? '')
   const [status, setStatus] = useState<ContactStatus>(contact?.status ?? 'new')
-  const [projectId, setProjectId] = useState(contact?.projectId ?? '')
+  const [projectId, setProjectId] = useState(initialProjectId)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const { data: projects = [] } = useProjects()
   const selectedProject = projects.find((p) => p.id === projectId) ?? null
@@ -105,7 +115,7 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
         setSource('')
         setNotes('')
         setStatus('new')
-        setProjectId('')
+        setProjectId(initialProjectId)
       }
     }
     const onError = (err: Error) => toast.error(err.message)
@@ -213,17 +223,17 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
                   <StatusBadge status={status} />
                 </SelectTrigger>
                 <SelectContent>
-                  {(
-                    Object.keys(STATUS_LABEL) as Array<ContactStatus>
-                  ).map((key) => (
-                    <SelectItem key={key} value={key}>
-                      <StatusBadge status={key} />
-                    </SelectItem>
-                  ))}
+                  {(Object.keys(STATUS_LABEL) as Array<ContactStatus>).map(
+                    (key) => (
+                      <SelectItem key={key} value={key}>
+                        <StatusBadge status={key} />
+                      </SelectItem>
+                    )
+                  )}
                 </SelectContent>
               </Select>
             </Field>
-            <Field>
+            <Field data-disabled={disableProjectSelect}>
               <FieldLabel htmlFor="contact-project">{t('project')}</FieldLabel>
               <Combobox
                 items={projects}
@@ -235,6 +245,7 @@ export const ContactFormDialog = ({ contact }: ContactFormDialogProps) => {
                 <ComboboxInput
                   id="contact-project"
                   placeholder={t('projectPlaceholder')}
+                  disabled={disableProjectSelect}
                 />
                 <ComboboxContent>
                   <ComboboxEmpty>{t('noProject')}</ComboboxEmpty>

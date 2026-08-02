@@ -31,13 +31,19 @@ const STATUS_OPTIONS = COLUMNS.map(({ id, label }) => ({
   badge: <StatusBadge status={id} />,
 }))
 
-export const ContactsBoard = () => {
+export const ContactsBoard = ({
+  projectId,
+  hideProjectFilter,
+}: {
+  projectId?: string
+  hideProjectFilter?: boolean
+} = {}) => {
   const t = useTranslations('dashboard.contacts')
   const { data, isLoading, error, isError } = useContacts()
   const { data: projectsData } = useProjects()
   const { mutate } = useUpdateContact()
   const [search, setSearch] = useState('')
-  const [projectFilter, setProjectFilter] = useState('all')
+  const [projectFilter, setProjectFilter] = useState(projectId ?? 'all')
 
   const projects = (Array.isArray(projectsData) ? projectsData : []) as {
     id: string
@@ -51,11 +57,17 @@ export const ContactsBoard = () => {
     ...projects.map((project) => ({ value: project.id, label: project.name })),
   ]
 
+  const effectiveProjectFilter = projectId ?? projectFilter
+  const showProjectFilter = !projectId && !hideProjectFilter
+
   const grouped = useMemo(() => {
     const query = search.trim().toLowerCase()
     const rows = (Array.isArray(data) ? data : []) as ContactRow[]
     const filtered = rows.filter((row) => {
-      if (projectFilter !== 'all' && row.projectId !== projectFilter) {
+      if (
+        effectiveProjectFilter !== 'all' &&
+        row.projectId !== effectiveProjectFilter
+      ) {
         return false
       }
       if (!query) return true
@@ -74,7 +86,7 @@ export const ContactsBoard = () => {
       title: <StatusBadge status={col.id} />,
       items: map.get(col.id) ?? [],
     }))
-  }, [data, search, projectFilter])
+  }, [data, search, effectiveProjectFilter])
 
   const handleStatusChange = (contact: ContactRow, status: ContactStatus) => {
     mutate(
@@ -98,15 +110,20 @@ export const ContactsBoard = () => {
           onChange={setSearch}
           placeholder={t('filterByName')}
         />
-        <ProjectFilterSelect
-          value={projectFilter}
-          onChange={setProjectFilter}
-          placeholder={t('allProjects')}
-          emptyText={t('noProjects')}
-          options={projectOptions}
-        />
+        {showProjectFilter && (
+          <ProjectFilterSelect
+            value={projectFilter}
+            onChange={setProjectFilter}
+            placeholder={t('allProjects')}
+            emptyText={t('noProjects')}
+            options={projectOptions}
+          />
+        )}
         <div className="flex-1" />
-        <ContactFormDialog />
+        <ContactFormDialog
+          defaultProjectId={projectId}
+          disableProjectSelect={!!projectId}
+        />
       </div>
       <KanbanBoard
         columns={grouped}
@@ -114,7 +131,7 @@ export const ContactsBoard = () => {
           <Card
             contact={contact}
             projectName={
-              contact.projectId
+              showProjectFilter && contact.projectId
                 ? projectNameById.get(contact.projectId)
                 : undefined
             }

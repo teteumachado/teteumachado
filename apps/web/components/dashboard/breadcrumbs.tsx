@@ -11,6 +11,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@workspace/ui/components/breadcrumb'
+import { useBreadcrumbContext } from './breadcrumb-context'
 
 const navMap = {
   dashboard: { href: '/dashboard' },
@@ -29,6 +30,7 @@ export function DashboardBreadcrumbs() {
   const pathname = usePathname()
   const t = useTranslations('dashboard.nav')
   const tSettings = useTranslations('settings.sidebar')
+  const { dynamicLabels } = useBreadcrumbContext()
 
   const segments = pathname.split('/').filter(Boolean)
 
@@ -42,11 +44,13 @@ export function DashboardBreadcrumbs() {
         {segments.flatMap((segment, index) => {
           const isLast = index === segments.length - 1
           const navEntry = navMap[segment as keyof typeof navMap]
-          const label = navEntry
-            ? t(segment as keyof typeof navMap)
-            : settingsChildren[segment]
-              ? tSettings(settingsChildren[segment] as 'profile')
-              : segment
+          const label = dynamicLabels[segment]
+            ? dynamicLabels[segment]
+            : navEntry
+              ? t(segment as keyof typeof navMap)
+              : settingsChildren[segment]
+                ? tSettings(settingsChildren[segment] as 'profile')
+                : segment
 
           const items: React.ReactNode[] = []
 

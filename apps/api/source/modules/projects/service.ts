@@ -30,6 +30,8 @@ export const listAllProjects = async () => {
 export const updateProject = async (
   id: string,
   data: {
+    name?: string
+    description?: string | null
     status?: 'backlog' | 'planned' | 'in_progress' | 'completed' | 'canceled'
     priority?: 'urgent' | 'high' | 'medium' | 'low'
   },
@@ -41,6 +43,70 @@ export const updateProject = async (
     .returning()
 
   return project ?? null
+}
+
+export const getProjectById = async (id: string) => {
+  const rows = await db
+    .select({
+      project: schema.project,
+      ownerId: schema.user.id,
+      ownerName: schema.user.name,
+      ownerImage: schema.user.image,
+    })
+    .from(schema.project)
+    .leftJoin(schema.user, eq(schema.project.ownerId, schema.user.id))
+    .where(eq(schema.project.id, id))
+
+  if (!rows[0]) return null
+
+  const { project: p, ownerId, ownerName, ownerImage } = rows[0]
+
+  const contacts = await db
+    .select()
+    .from(schema.contact)
+    .where(eq(schema.contact.projectId, id))
+    .orderBy(desc(schema.contact.createdAt))
+
+  return {
+    ...p,
+    owner: ownerId && ownerName
+      ? { id: ownerId, name: ownerName, image: ownerImage }
+      : null,
+    contacts,
+  }
+}
+
+export const getProjectCanvas = async (projectId: string) => {
+  const [canvas] = await db
+    .select()
+    .from(schema.projectCanvas)
+    .where(eq(schema.projectCanvas.projectId, projectId))
+
+  return canvas ?? null
+}
+
+export const upsertProjectCanvas = async (
+  projectId: string,
+  scene: Record<string, unknown>,
+) => {
+  const existing = await getProjectCanvas(projectId)
+
+  if (existing) {
+    const [updated] = await db
+      .update(schema.projectCanvas)
+      .set({ scene })
+      .where(eq(schema.projectCanvas.projectId, projectId))
+      .returning()
+
+    return updated
+  }
+
+  const [created] = await db
+    .insert(schema.projectCanvas)
+    .values({ id: crypto.randomUUID(), projectId, scene })
+    .returning()
+
+  return created
 }
 
 export const createProject = async (

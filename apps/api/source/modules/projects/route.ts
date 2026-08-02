@@ -5,9 +5,12 @@ import { z } from 'zod'
 
 import {
   createProjectSchema,
-  projectResponseSchema,
-  updateProjectSchema,
+  projectCanvasSchema,
+  projectDetailResponseSchema,
   projectParamsSchema,
+  projectResponseSchema,
+  updateProjectCanvasSchema,
+  updateProjectSchema,
 } from '@workspace/transactional/schemas'
 import * as service from './service'
 
@@ -102,6 +105,90 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       }
 
       return project
+    },
+  })
+
+  app.route({
+    method: 'GET',
+    url: '/projects/:id',
+    schema: {
+      params: projectParamsSchema,
+      response: {
+        200: projectDetailResponseSchema,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      return project
+    },
+  })
+
+  app.route({
+    method: 'GET',
+    url: '/projects/:id/canvas',
+    schema: {
+      params: projectParamsSchema,
+      response: {
+        200: projectCanvasSchema.nullable(),
+        401: unauthorizedResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      return service.getProjectCanvas(request.params.id)
+    },
+  })
+
+  app.route({
+    method: 'PUT',
+    url: '/projects/:id/canvas',
+    schema: {
+      params: projectParamsSchema,
+      body: updateProjectCanvasSchema,
+      response: {
+        200: projectCanvasSchema,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      return service.upsertProjectCanvas(request.params.id, request.body.scene)
     },
   })
 }

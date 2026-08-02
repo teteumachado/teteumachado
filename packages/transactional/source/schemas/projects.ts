@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { contactResponseSchema } from './contacts'
+
 const prioritySchema = z.enum(['urgent', 'high', 'medium', 'low'])
 
 export const ownerSchema = z.object({
@@ -31,6 +33,8 @@ export const createProjectSchema = z.object({
 })
 
 export const updateProjectSchema = z.object({
+  name: z.string().min(3).max(100).optional(),
+  description: z.string().max(500).nullable().optional(),
   status: z
     .enum(['backlog', 'planned', 'in_progress', 'completed', 'canceled'])
     .optional(),
@@ -39,6 +43,20 @@ export const updateProjectSchema = z.object({
 
 export const projectParamsSchema = z.object({
   id: z.string(),
+})
+
+export const projectDetailResponseSchema = projectResponseSchema.extend({
+  contacts: z.array(contactResponseSchema),
+})
+
+export const projectCanvasSchema = z.object({
+  projectId: z.string(),
+  scene: z.record(z.string(), z.unknown()),
+  updatedAt: z.union([z.string(), z.date()]),
+})
+
+export const updateProjectCanvasSchema = z.object({
+  scene: z.record(z.string(), z.unknown()),
 })
 
 export const projectsListResponseSchema = z.array(projectResponseSchema)

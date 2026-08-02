@@ -31,7 +31,7 @@ export function ProjectFilterSelect({
   const selected =
     value === 'all'
       ? null
-      : projectOptions.find((option) => option.value === value) ?? null
+      : (projectOptions.find((option) => option.value === value) ?? null)
 
   return (
     <Combobox

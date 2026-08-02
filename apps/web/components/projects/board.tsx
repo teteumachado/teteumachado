@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { Link } from '@/i18n/navigation'
 import { useProjects } from '@/http/get-projects'
 import { useUpdateProject } from '@/http/update-project'
 import { StatusBadge, STATUS_LABEL } from './status-badge'
@@ -56,10 +57,7 @@ export const ProjectsBoard = () => {
     const query = search.trim().toLowerCase()
     const rows = (Array.isArray(data) ? data : []) as ProjectRow[]
     const filtered = rows.filter((row) => {
-      if (
-        priorityFilter !== 'all' &&
-        row.priority !== priorityFilter
-      ) {
+      if (priorityFilter !== 'all' && row.priority !== priorityFilter) {
         return false
       }
       if (!query) return true
@@ -85,7 +83,7 @@ export const ProjectsBoard = () => {
   const handleStatusChange = (project: ProjectRow, status: ProjectStatus) => {
     mutate(
       { id: project.id, data: { status } },
-      { onError: (err) => toast.error(err.message) },
+      { onError: (err) => toast.error(err.message) }
     )
   }
 
@@ -104,9 +102,7 @@ export const ProjectsBoard = () => {
         />
         <Select
           value={priorityFilter}
-          onValueChange={(next) =>
-            setPriorityFilter(next as Priority | 'all')
-          }
+          onValueChange={(next) => setPriorityFilter(next as Priority | 'all')}
         >
           <SelectTrigger className="w-44" size="sm">
             <SelectValue placeholder={t('allPriorities')}>
@@ -152,11 +148,16 @@ function Card({
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
       <div className="flex items-start justify-between gap-2">
-        <p className="font-medium truncate">{project.name}</p>
+        <Link
+          href={`/dashboard/projects/${project.id}`}
+          className="truncate font-medium hover:underline"
+        >
+          {project.name}
+        </Link>
         <PriorityBadge priority={project.priority} />
       </div>
       {project.description && (
-        <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
           {project.description}
         </p>
       )}

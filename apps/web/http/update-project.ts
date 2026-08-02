@@ -29,8 +29,9 @@ export const useUpdateProject = () => {
       if (!res.ok) throw new Error(`API error: ${res.status}`)
       return res.json()
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] })
+      queryClient.invalidateQueries({ queryKey: ['projects', variables.id] })
     },
   })
 }

@@ -112,12 +112,42 @@
       "previous": "Anterior",
       "next": "Próximo",
       "loading": "carregando...",
-      "error": "erro"
+      "error": "erro",
+      "detail": {
+        "tabs": {
+          "overview": "Visão geral",
+          "contacts": "Contatos",
+          "canvas": "Canvas",
+          "tasks": "Tarefas"
+        },
+        "loading": "Carregando projeto...",
+        "notFound": "Projeto não encontrado.",
+        "saveDescription": "Salvar",
+        "descriptionSaved": "Descrição atualizada.",
+        "descriptionSaveError": "Falha ao atualizar descrição.",
+        "owner": "Responsável",
+        "status": "Status",
+        "priority": "Prioridade",
+        "createdAt": "Criado em",
+        "noDescription": "Nenhuma descrição ainda.",
+        "descriptionLabel": "Descrição",
+        "noContacts": "Nenhum contato vinculado a este projeto.",
+        "contactName": "Nome",
+        "contactEmail": "Email",
+        "contactCompany": "Empresa",
+        "contactStatus": "Status",
+        "tasksComingSoon": "O gerenciamento de tarefas está chegando em breve.",
+        "canvasLoading": "Carregando canvas...",
+        "canvasSaved": "Salvo",
+        "canvasSaving": "Salvando...",
+        "canvasSaveError": "Falha ao salvar canvas."
+      }
     },
     "contacts": {
       "filterByName": "Buscar nome, email ou empresa...",
       "allStatuses": "Todos os status",
       "allProjects": "Todos os projetos",
+      "noProjects": "Nenhum projeto encontrado.",
       "view": {
         "table": "Tabela",
         "board": "Kanban"

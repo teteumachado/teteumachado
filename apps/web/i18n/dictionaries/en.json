@@ -112,12 +112,42 @@
       "previous": "Previous",
       "next": "Next",
       "loading": "loading...",
-      "error": "error"
+      "error": "error",
+      "detail": {
+        "tabs": {
+          "overview": "Overview",
+          "contacts": "Contacts",
+          "canvas": "Canvas",
+          "tasks": "Tasks"
+        },
+        "loading": "Loading project...",
+        "notFound": "Project not found.",
+        "saveDescription": "Save",
+        "descriptionSaved": "Description updated.",
+        "descriptionSaveError": "Failed to update description.",
+        "owner": "Owner",
+        "status": "Status",
+        "priority": "Priority",
+        "createdAt": "Created at",
+        "noDescription": "No description yet.",
+        "descriptionLabel": "Description",
+        "noContacts": "No contacts linked to this project.",
+        "contactName": "Name",
+        "contactEmail": "Email",
+        "contactCompany": "Company",
+        "contactStatus": "Status",
+        "tasksComingSoon": "Task management is coming soon.",
+        "canvasLoading": "Loading canvas...",
+        "canvasSaved": "Saved",
+        "canvasSaving": "Saving...",
+        "canvasSaveError": "Failed to save canvas."
+      }
     },
     "contacts": {
       "filterByName": "Search name, email or company...",
       "allStatuses": "All statuses",
       "allProjects": "All projects",
+      "noProjects": "No projects found.",
       "view": {
         "table": "Table",
         "board": "Board"

@@ -40,6 +40,7 @@ interface DataTableProps<TData, TValue> {
   filterPlaceholder?: string
   toolbarActions?: React.ReactNode
   additionalFilters?: (table: TanstackTable<TData>) => React.ReactNode
+  onRowClick?: (row: TData) => void
   noResultsText?: string
   previousText?: string
   nextText?: string
@@ -52,6 +53,7 @@ export function DataTable<TData, TValue>({
   filterPlaceholder = 'Filtrar...',
   toolbarActions,
   additionalFilters,
+  onRowClick,
   noResultsText = 'Nenhum projeto encontrado.',
   previousText = 'Anterior',
   nextText = 'Próximo',
@@ -131,6 +133,8 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
+                  className={onRowClick ? 'cursor-pointer' : undefined}
+                  onClick={() => onRowClick?.(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

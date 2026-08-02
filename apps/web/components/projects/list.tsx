@@ -180,6 +180,7 @@ export const ProjectsList = () => {
           data={rows}
           filterKey="name"
           filterPlaceholder={t('filterByName')}
+          onRowClick={(row) => router.push(`/dashboard/projects/${row.id}`)}
           toolbarActions={<CreateProjectDialog />}
           additionalFilters={(table) => (
             <>

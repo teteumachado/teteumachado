@@ -28,7 +28,7 @@ export function KanbanStatusSelect<T extends string>({
       }}
     >
       <SelectTrigger size="sm" className="h-7 w-full text-xs">
-        {options.find(o => o.value === value)?.badge}
+        {options.find((o) => o.value === value)?.badge}
       </SelectTrigger>
       <SelectContent>
         {options.map((opt) => (

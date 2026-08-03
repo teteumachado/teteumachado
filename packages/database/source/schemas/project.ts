@@ -5,6 +5,7 @@ import { user } from './auth.js'
 import { projectMember } from './project-member.js'
 import { contact } from './contact.js'
 import { projectCanvas } from './project-canvas.js'
+import { task } from './task.js'
 
 export const project = pgTable(
   'project',
@@ -42,6 +43,7 @@ export const projectRelations = relations(project, ({ one, many }) => ({
   }),
   members: many(projectMember),
   contacts: many(contact),
+  tasks: many(task),
   canvas: one(projectCanvas, {
     fields: [project.id],
     references: [projectCanvas.projectId],

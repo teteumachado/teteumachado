@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { IconFolder, IconBuilding } from '@tabler/icons-react'
 import { Badge } from '@workspace/ui/components/badge'
@@ -10,7 +11,7 @@ import { useProjects } from '@/http/get-projects'
 import { useUpdateContact } from '@/http/update-contact'
 import { StatusBadge, STATUS_LABEL } from './status-badge'
 import { ContactFormDialog } from './contact-form-dialog'
-import { KanbanBoard, KanbanStatusSelect } from '@/components/kanban/board'
+import { KanbanBoard } from '@/components/kanban/board'
 import { KanbanSearchInput } from '@/components/kanban/search-input'
 import { ProjectFilterSelect } from './project-filter-select'
 import type { ContactRow } from './columns'
@@ -25,12 +26,6 @@ const COLUMNS: { id: ContactStatus; label: string }[] = [
   { id: 'lost', label: 'Perdido' },
 ]
 
-const STATUS_OPTIONS = COLUMNS.map(({ id, label }) => ({
-  value: id as ContactStatus,
-  label,
-  badge: <StatusBadge status={id} />,
-}))
-
 export const ContactsBoard = ({
   projectId,
   hideProjectFilter,
@@ -39,6 +34,7 @@ export const ContactsBoard = ({
   hideProjectFilter?: boolean
 } = {}) => {
   const t = useTranslations('dashboard.contacts')
+  const queryClient = useQueryClient()
   const { data, isLoading, error, isError } = useContacts()
   const { data: projectsData } = useProjects()
   const { mutate } = useUpdateContact()
@@ -88,11 +84,20 @@ export const ContactsBoard = ({
     }))
   }, [data, search, effectiveProjectFilter])
 
-  const handleStatusChange = (contact: ContactRow, status: ContactStatus) => {
+  const handleMoveItem = (contactId: string, status: string) => {
+    const previous = queryClient.getQueryData<ContactRow[]>(['contacts'])
+    queryClient.setQueryData<ContactRow[]>(['contacts'], (rows) =>
+      rows?.map((row) =>
+        row.id === contactId ? { ...row, status: status as ContactStatus } : row
+      )
+    )
     mutate(
-      { id: contact.id, data: { status } },
+      { id: contactId, data: { status: status as ContactStatus } },
       {
-        onError: (err) => toast.error(err.message),
+        onError: (err) => {
+          queryClient.setQueryData(['contacts'], previous)
+          toast.error(err.message)
+        },
       }
     )
   }
@@ -127,6 +132,8 @@ export const ContactsBoard = ({
       </div>
       <KanbanBoard
         columns={grouped}
+        getItemId={(contact: ContactRow) => contact.id}
+        onMoveItem={handleMoveItem}
         renderCard={(contact: ContactRow) => (
           <Card
             contact={contact}
@@ -135,7 +142,6 @@ export const ContactsBoard = ({
                 ? projectNameById.get(contact.projectId)
                 : undefined
             }
-            onStatusChange={(status) => handleStatusChange(contact, status)}
           />
         )}
       />
@@ -146,11 +152,9 @@ export const ContactsBoard = ({
 function Card({
   contact,
   projectName,
-  onStatusChange,
 }: {
   contact: ContactRow
   projectName?: string
-  onStatusChange: (status: ContactStatus) => void
 }) {
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
@@ -182,13 +186,6 @@ function Card({
           {contact.phone}
         </p>
       )}
-      <div className="mt-2">
-        <KanbanStatusSelect
-          value={contact.status}
-          options={STATUS_OPTIONS}
-          onChange={onStatusChange}
-        />
-      </div>
     </div>
   )
 }

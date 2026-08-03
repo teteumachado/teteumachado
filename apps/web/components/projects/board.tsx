@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Link } from '@/i18n/navigation'
 import { useProjects } from '@/http/get-projects'
@@ -10,7 +11,7 @@ import { StatusBadge, STATUS_LABEL } from './status-badge'
 import { PriorityBadge, PRIORITY_LABEL } from './priority-badge'
 import { OwnerCell } from './owner-cell'
 import { CreateProjectDialog } from './create-dialog'
-import { KanbanBoard, KanbanStatusSelect } from '@/components/kanban/board'
+import { KanbanBoard } from '@/components/kanban/board'
 import { KanbanSearchInput } from '@/components/kanban/search-input'
 import {
   Select,
@@ -33,12 +34,6 @@ const COLUMNS: { id: ProjectStatus; label: string }[] = [
   { id: 'canceled', label: 'Cancelado' },
 ]
 
-const STATUS_OPTIONS = COLUMNS.map(({ id, label }) => ({
-  value: id as ProjectStatus,
-  label,
-  badge: <StatusBadge status={id} />,
-}))
-
 const PRIORITY_ORDER: Record<Priority, number> = {
   urgent: 0,
   high: 1,
@@ -48,6 +43,7 @@ const PRIORITY_ORDER: Record<Priority, number> = {
 
 export const ProjectsBoard = () => {
   const t = useTranslations('dashboard.projects')
+  const queryClient = useQueryClient()
   const { data, isLoading, error, isError } = useProjects()
   const { mutate } = useUpdateProject()
   const [search, setSearch] = useState('')
@@ -80,10 +76,21 @@ export const ProjectsBoard = () => {
     }))
   }, [data, search, priorityFilter])
 
-  const handleStatusChange = (project: ProjectRow, status: ProjectStatus) => {
+  const handleMoveItem = (projectId: string, status: string) => {
+    const previous = queryClient.getQueryData<ProjectRow[]>(['projects'])
+    queryClient.setQueryData<ProjectRow[]>(['projects'], (rows) =>
+      rows?.map((row) =>
+        row.id === projectId ? { ...row, status: status as ProjectStatus } : row
+      )
+    )
     mutate(
-      { id: project.id, data: { status } },
-      { onError: (err) => toast.error(err.message) }
+      { id: projectId, data: { status: status as ProjectStatus } },
+      {
+        onError: (err) => {
+          queryClient.setQueryData(['projects'], previous)
+          toast.error(err.message)
+        },
+      }
     )
   }
 
@@ -127,24 +134,15 @@ export const ProjectsBoard = () => {
       </div>
       <KanbanBoard
         columns={grouped}
-        renderCard={(project: ProjectRow) => (
-          <Card
-            project={project}
-            onStatusChange={(status) => handleStatusChange(project, status)}
-          />
-        )}
+        getItemId={(project: ProjectRow) => project.id}
+        onMoveItem={handleMoveItem}
+        renderCard={(project: ProjectRow) => <Card project={project} />}
       />
     </div>
   )
 }
 
-function Card({
-  project,
-  onStatusChange,
-}: {
-  project: ProjectRow
-  onStatusChange: (status: ProjectStatus) => void
-}) {
+function Card({ project }: { project: ProjectRow }) {
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
       <div className="flex items-start justify-between gap-2">
@@ -166,13 +164,6 @@ function Card({
           <OwnerCell owner={project.owner} />
         </div>
       )}
-      <div className="mt-2">
-        <KanbanStatusSelect
-          value={project.status}
-          options={STATUS_OPTIONS}
-          onChange={onStatusChange}
-        />
-      </div>
     </div>
   )
 }

@@ -1,45 +1,18 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useState } from 'react'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@workspace/ui/components/select'
-
-type StatusSelectProps<T extends string> = {
-  value: T
-  options: { value: T; label: string; badge?: React.ReactNode }[]
-  onChange: (value: T) => void
-}
-
-export function KanbanStatusSelect<T extends string>({
-  value,
-  options,
-  onChange,
-}: StatusSelectProps<T>) {
-  return (
-    <Select
-      value={value}
-      onValueChange={(next) => {
-        if (next) onChange(next as T)
-      }}
-    >
-      <SelectTrigger size="sm" className="h-7 w-full text-xs">
-        {options.find((o) => o.value === value)?.badge}
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((opt) => (
-          <SelectItem key={opt.value} value={opt.value} className="text-xs">
-            {opt.badge ?? opt.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  useDraggable,
+  useDroppable,
+  type DragStartEvent,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import { cn } from '@workspace/ui/lib/utils'
 
 export type ColumnConfig<T> = {
   id: string
@@ -50,36 +23,139 @@ export type ColumnConfig<T> = {
 
 type KanbanBoardProps<T> = {
   columns: ColumnConfig<T>[]
+  getItemId: (item: T) => string
+  onMoveItem: (itemId: string, columnId: string) => void
   renderCard: (item: T) => React.ReactNode
 }
 
-export function KanbanBoard<T>({ columns, renderCard }: KanbanBoardProps<T>) {
+export function KanbanBoard<T>({
+  columns,
+  getItemId,
+  onMoveItem,
+  renderCard,
+}: KanbanBoardProps<T>) {
+  const [activeItem, setActiveItem] = useState<T | null>(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+  )
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveItem((event.active.data.current?.item as T) ?? null)
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    setActiveItem(null)
+    if (!over) return
+    const currentColumnId = active.data.current?.columnId as string
+    const nextColumnId = over.id as string
+    if (nextColumnId !== currentColumnId) {
+      onMoveItem(active.id as string, nextColumnId)
+    }
+  }
+
   return (
-    <div className="flex w-full gap-4 overflow-x-auto pb-4">
-      {columns.map((column) => (
-        <div
-          key={column.id}
-          className="flex min-w-[200px] flex-1 flex-col rounded-lg border bg-muted/20"
-        >
-          <div className="flex items-center gap-2 border-b px-3 py-2">
-            {column.title}
-            <span className="ml-auto text-xs text-muted-foreground">
-              {column.items.length}
-            </span>
+    <DndContext
+      sensors={sensors}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => setActiveItem(null)}
+    >
+      <div className="flex w-full gap-4 overflow-x-auto pb-4">
+        {columns.map((column) => (
+          <KanbanColumn
+            key={column.id}
+            column={column}
+            getItemId={getItemId}
+            renderCard={renderCard}
+          />
+        ))}
+      </div>
+      <DragOverlay dropAnimation={null}>
+        {activeItem ? (
+          <div className="rotate-2 opacity-90 shadow-lg">
+            {renderCard(activeItem)}
           </div>
-          <div className="flex flex-col gap-2 p-2">
-            {column.items.length === 0 ? (
-              <p className="px-1 py-4 text-center text-xs text-muted-foreground">
-                {column.emptyMessage ?? 'Nenhum'}
-              </p>
-            ) : (
-              column.items.map((item, i) => (
-                <div key={i}>{renderCard(item)}</div>
-              ))
-            )}
-          </div>
-        </div>
-      ))}
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+  )
+}
+
+function KanbanColumn<T>({
+  column,
+  getItemId,
+  renderCard,
+}: {
+  column: ColumnConfig<T>
+  getItemId: (item: T) => string
+  renderCard: (item: T) => React.ReactNode
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: column.id })
+
+  return (
+    <div
+      className={cn(
+        'flex min-w-[200px] flex-1 flex-col rounded-lg border bg-muted/20 transition-colors',
+        isOver && 'border-primary/50 bg-primary/5'
+      )}
+    >
+      <div className="flex items-center gap-2 border-b px-3 py-2">
+        {column.title}
+        <span className="ml-auto text-xs text-muted-foreground">
+          {column.items.length}
+        </span>
+      </div>
+      <div ref={setNodeRef} className="flex flex-1 flex-col gap-2 p-2">
+        {column.items.length === 0 ? (
+          <p className="px-1 py-4 text-center text-xs text-muted-foreground">
+            {column.emptyMessage ?? 'Nenhum'}
+          </p>
+        ) : (
+          column.items.map((item) => (
+            <DraggableCard
+              key={getItemId(item)}
+              id={getItemId(item)}
+              columnId={column.id}
+              item={item}
+            >
+              {renderCard(item)}
+            </DraggableCard>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DraggableCard<T>({
+  id,
+  columnId,
+  item,
+  children,
+}: {
+  id: string
+  columnId: string
+  item: T
+  children: React.ReactNode
+}) {
+  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
+    id,
+    data: { item, columnId },
+  })
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      className={cn(
+        'cursor-grab touch-none active:cursor-grabbing',
+        isDragging && 'opacity-40'
+      )}
+    >
+      {children}
     </div>
   )
 }

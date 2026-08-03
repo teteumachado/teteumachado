@@ -11,6 +11,7 @@ import { useProjects } from '@/http/get-projects'
 import { useUpdateContact } from '@/http/update-contact'
 import { StatusBadge, STATUS_LABEL } from './status-badge'
 import { ContactFormDialog } from './contact-form-dialog'
+import { DeleteContactDialog } from './delete-contact-dialog'
 import { KanbanBoard } from '@/components/kanban/board'
 import { KanbanSearchInput } from '@/components/kanban/search-input'
 import { ProjectFilterSelect } from './project-filter-select'
@@ -158,7 +159,13 @@ function Card({
 }) {
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
-      <p className="truncate font-medium">{contact.name}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="truncate font-medium">{contact.name}</p>
+        <div className="flex shrink-0 items-center gap-1">
+          <ContactFormDialog contact={contact} />
+          <DeleteContactDialog contact={contact} />
+        </div>
+      </div>
       {projectName && (
         <div className="mt-1">
           <Badge

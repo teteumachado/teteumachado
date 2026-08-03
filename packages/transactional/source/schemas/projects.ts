@@ -60,3 +60,15 @@ export const updateProjectCanvasSchema = z.object({
 })
 
 export const projectsListResponseSchema = z.array(projectResponseSchema)
+
+export const projectMemberResponseSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  userId: z.string(),
+  role: z.enum(['owner', 'admin', 'editor', 'viewer']),
+  user: ownerSchema,
+})
+
+export const projectMembersListResponseSchema = z.array(
+  projectMemberResponseSchema
+)

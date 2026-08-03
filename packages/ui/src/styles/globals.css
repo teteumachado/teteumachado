@@ -139,6 +139,11 @@
 }
 
 @layer utilities {
+  .kanban-dragging,
+  .kanban-dragging * {
+    cursor: grabbing !important;
+  }
+
   .toast-success {
     --toast-accent: oklch(0.6 0.18 150);
   }

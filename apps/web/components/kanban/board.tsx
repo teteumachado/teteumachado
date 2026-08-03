@@ -42,11 +42,18 @@ export function KanbanBoard<T>({
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveItem((event.active.data.current?.item as T) ?? null)
+    document.body.classList.add('kanban-dragging')
+  }
+
+  const handleDragCancel = () => {
+    setActiveItem(null)
+    document.body.classList.remove('kanban-dragging')
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
     setActiveItem(null)
+    document.body.classList.remove('kanban-dragging')
     if (!over) return
     const currentColumnId = active.data.current?.columnId as string
     const nextColumnId = over.id as string
@@ -60,7 +67,7 @@ export function KanbanBoard<T>({
       sensors={sensors}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onDragCancel={() => setActiveItem(null)}
+      onDragCancel={handleDragCancel}
     >
       <div className="flex w-full gap-4 overflow-x-auto pb-4">
         {columns.map((column) => (
@@ -72,9 +79,12 @@ export function KanbanBoard<T>({
           />
         ))}
       </div>
-      <DragOverlay dropAnimation={null}>
+      <DragOverlay
+        dropAnimation={null}
+        className="cursor-grabbing select-none"
+      >
         {activeItem ? (
-          <div className="rotate-2 opacity-90 shadow-lg">
+          <div className="rotate-2 scale-[1.02] opacity-90 shadow-xl ring-1 ring-border">
             {renderCard(activeItem)}
           </div>
         ) : null}
@@ -152,7 +162,7 @@ function DraggableCard<T>({
       {...attributes}
       className={cn(
         'cursor-grab touch-none active:cursor-grabbing',
-        isDragging && 'opacity-40'
+        isDragging && 'opacity-0'
       )}
     >
       {children}

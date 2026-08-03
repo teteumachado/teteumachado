@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@workspace/ui/components/dropdown-menu'
 import {
+  IconChecklist,
   IconDashboard,
   IconFolders,
   IconLogout,
@@ -46,6 +47,11 @@ export function Navbar() {
       name: t('projects'),
       href: '/dashboard/projects',
       icon: <IconFolders size={18} />,
+    },
+    {
+      name: t('tasks'),
+      href: '/dashboard/tasks',
+      icon: <IconChecklist size={18} />,
     },
     {
       name: t('contacts'),

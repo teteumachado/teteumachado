@@ -82,6 +82,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "projects": "Projetos",
+      "tasks": "Tarefas",
       "contacts": "Contatos",
       "settings": "Configurações"
     },
@@ -140,7 +141,6 @@
         "contactEmail": "Email",
         "contactCompany": "Empresa",
         "contactStatus": "Status",
-        "tasksComingSoon": "O gerenciamento de tarefas está chegando em breve.",
         "canvasLoading": "Carregando canvas...",
         "canvasSaved": "Salvo",
         "canvasSaving": "Salvando...",
@@ -205,6 +205,58 @@
         "remove": "Remover",
         "removing": "Removendo...",
         "deleted": "Contato removido com sucesso."
+      }
+    },
+    "tasks": {
+      "filterByTitle": "Filtrar por título...",
+      "allStatuses": "Todos os status",
+      "allPriorities": "Todas as prioridades",
+      "allTypes": "Todos os tipos",
+      "allProjects": "Todos os projetos",
+      "allAssignees": "Todos os responsáveis",
+      "view": {
+        "table": "Tabela",
+        "board": "Kanban"
+      },
+      "columns": {
+        "title": "Título",
+        "project": "Projeto",
+        "status": "Status",
+        "priority": "Prioridade",
+        "type": "Tipo",
+        "dueDate": "Data limite",
+        "assignee": "Responsável"
+      },
+      "noTasks": "Nenhuma tarefa encontrada.",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "loading": "carregando...",
+      "error": "erro",
+      "created": "Tarefa criada com sucesso.",
+      "updated": "Tarefa atualizada com sucesso.",
+      "deleted": "Tarefa removida com sucesso.",
+      "form": {
+        "newTask": "Nova Tarefa",
+        "editTitle": "Editar tarefa",
+        "title": "Título",
+        "titlePlaceholder": "Título da tarefa",
+        "titleMin": "Mínimo de 2 caracteres",
+        "description": "Descrição",
+        "descriptionPlaceholder": "Descrição opcional",
+        "project": "Projeto",
+        "projectPlaceholder": "Selecione um projeto",
+        "projectRequired": "Selecione um projeto",
+        "assignee": "Responsável",
+        "assigneePlaceholder": "Selecione um responsável",
+        "noAssignee": "Sem responsável",
+        "status": "Status",
+        "priority": "Prioridade",
+        "type": "Tipo",
+        "dueDate": "Data limite",
+        "delete": "Excluir",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando..."
       }
     }
   },

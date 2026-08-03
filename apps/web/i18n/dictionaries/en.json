@@ -82,6 +82,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "projects": "Projects",
+      "tasks": "Tasks",
       "contacts": "Contacts",
       "settings": "Settings"
     },
@@ -140,7 +141,6 @@
         "contactEmail": "Email",
         "contactCompany": "Company",
         "contactStatus": "Status",
-        "tasksComingSoon": "Task management is coming soon.",
         "canvasLoading": "Loading canvas...",
         "canvasSaved": "Saved",
         "canvasSaving": "Saving...",
@@ -205,6 +205,58 @@
         "remove": "Remove",
         "removing": "Removing...",
         "deleted": "Contact removed successfully."
+      }
+    },
+    "tasks": {
+      "filterByTitle": "Filter by title...",
+      "allStatuses": "All statuses",
+      "allPriorities": "All priorities",
+      "allTypes": "All types",
+      "allProjects": "All projects",
+      "allAssignees": "All assignees",
+      "view": {
+        "table": "Table",
+        "board": "Kanban"
+      },
+      "columns": {
+        "title": "Title",
+        "project": "Project",
+        "status": "Status",
+        "priority": "Priority",
+        "type": "Type",
+        "dueDate": "Due date",
+        "assignee": "Assignee"
+      },
+      "noTasks": "No tasks found.",
+      "previous": "Previous",
+      "next": "Next",
+      "loading": "loading...",
+      "error": "error",
+      "created": "Task created successfully.",
+      "updated": "Task updated successfully.",
+      "deleted": "Task removed successfully.",
+      "form": {
+        "newTask": "New Task",
+        "editTitle": "Edit task",
+        "title": "Title",
+        "titlePlaceholder": "Task title",
+        "titleMin": "Minimum 2 characters",
+        "description": "Description",
+        "descriptionPlaceholder": "Optional description",
+        "project": "Project",
+        "projectPlaceholder": "Select a project",
+        "projectRequired": "Select a project",
+        "assignee": "Assignee",
+        "assigneePlaceholder": "Select an assignee",
+        "noAssignee": "No assignee",
+        "status": "Status",
+        "priority": "Priority",
+        "type": "Type",
+        "dueDate": "Due date",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
       }
     }
   },

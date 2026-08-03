@@ -228,7 +228,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       {tab === 'overview' && <OverviewTab project={data} />}
       {tab === 'contacts' && <ProjectContacts projectId={projectId} />}
       {tab === 'canvas' && <CanvasTab projectId={projectId} />}
-      {tab === 'tasks' && <TasksTab />}
+      {tab === 'tasks' && <TasksTab projectId={projectId} />}
     </div>
   )
 }

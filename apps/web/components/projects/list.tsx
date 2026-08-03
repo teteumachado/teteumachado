@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useRouter, usePathname } from '@/i18n/navigation'
@@ -141,6 +142,15 @@ export const ProjectsList = () => {
   const { data, isLoading, error, isError } = useProjects()
   const view = searchParams.get('view') ?? 'kanban'
 
+  const setView = useCallback(
+    (next: string) => {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('view', next)
+      router.push(`${pathname}?${params.toString()}`)
+    },
+    [searchParams, router, pathname]
+  )
+
   if (isLoading)
     return <p className="text-sm text-muted-foreground">{t('loading')}</p>
   if (isError)
@@ -159,7 +169,7 @@ export const ProjectsList = () => {
           variant="ghost"
           size="sm"
           className={cn(view === 'kanban' && 'bg-muted')}
-          onClick={() => router.push(pathname + '?view=kanban')}
+          onClick={() => setView('kanban')}
         >
           <IconLayoutKanban className="size-4" />
           {t('view.board')}
@@ -168,7 +178,7 @@ export const ProjectsList = () => {
           variant="ghost"
           size="sm"
           className={cn(view === 'table' && 'bg-muted')}
-          onClick={() => router.push(pathname + '?view=table')}
+          onClick={() => setView('table')}
         >
           <IconTable className="size-4" />
           {t('view.table')}

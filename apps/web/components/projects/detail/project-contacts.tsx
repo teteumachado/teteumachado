@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { IconTable, IconLayoutKanban } from '@tabler/icons-react'
@@ -92,6 +92,15 @@ export function ProjectContacts({ projectId }: { projectId: string }) {
   const { data, isLoading, error, isError } = useContacts()
   const view = searchParams.get('view') ?? 'kanban'
 
+  const setView = useCallback(
+    (next: string) => {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('view', next)
+      router.push(`${pathname}?${params.toString()}`)
+    },
+    [searchParams, router, pathname]
+  )
+
   const rows = useMemo(
     () =>
       ((Array.isArray(data) ? data : []) as ContactRow[]).filter(
@@ -116,7 +125,7 @@ export function ProjectContacts({ projectId }: { projectId: string }) {
           variant="ghost"
           size="sm"
           className={cn(view === 'kanban' && 'bg-muted')}
-          onClick={() => router.push(pathname + '?view=kanban')}
+          onClick={() => setView('kanban')}
         >
           <IconLayoutKanban className="size-4" />
           {t('view.board')}
@@ -125,7 +134,7 @@ export function ProjectContacts({ projectId }: { projectId: string }) {
           variant="ghost"
           size="sm"
           className={cn(view === 'table' && 'bg-muted')}
-          onClick={() => router.push(pathname + '?view=table')}
+          onClick={() => setView('table')}
         >
           <IconTable className="size-4" />
           {t('view.table')}

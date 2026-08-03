@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
@@ -46,6 +46,15 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   const rawTab = searchParams.get('tab')
   const tab: TabId =
     rawTab && TABS.includes(rawTab as TabId) ? (rawTab as TabId) : 'overview'
+
+  const setTab = useCallback(
+    (tabId: TabId) => {
+      const params = new URLSearchParams(searchParams.toString())
+      params.set('tab', tabId)
+      router.push(`${pathname}?${params.toString()}`)
+    },
+    [searchParams, router, pathname]
+  )
 
   const [editingName, setEditingName] = useState(false)
   const [draftName, setDraftName] = useState('')
@@ -210,7 +219,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
                 ? 'border-primary text-foreground'
                 : 'border-transparent hover:text-foreground'
             )}
-            onClick={() => router.push(pathname + `?tab=${tabId}`)}
+            onClick={() => setTab(tabId)}
           >
             {tabLabels[tabId]}
           </button>

@@ -53,6 +53,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon
+        data-slot="select-icon"
         render={
           <IconSelector className="pointer-events-none size-4 text-muted-foreground" />
         }

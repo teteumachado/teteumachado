@@ -7,12 +7,15 @@ import {
   createProjectSchema,
   projectCanvasSchema,
   projectDetailResponseSchema,
+  projectMembersListResponseSchema,
   projectParamsSchema,
   projectResponseSchema,
+  tasksListResponseSchema,
   updateProjectCanvasSchema,
   updateProjectSchema,
 } from '@workspace/transactional/schemas'
 import * as service from './service'
+import * as tasksService from '../tasks/service'
 
 const unauthorizedResponse = z.object({
   message: z.string(),
@@ -135,6 +138,64 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       }
 
       return project
+    },
+  })
+
+  app.route({
+    method: 'GET',
+    url: '/projects/:id/tasks',
+    schema: {
+      params: projectParamsSchema,
+      response: {
+        200: tasksListResponseSchema,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      return tasksService.listTasks({ projectId: request.params.id })
+    },
+  })
+
+  app.route({
+    method: 'GET',
+    url: '/projects/:id/members',
+    schema: {
+      params: projectParamsSchema,
+      response: {
+        200: projectMembersListResponseSchema,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      return service.listProjectMembers(request.params.id)
     },
   })
 

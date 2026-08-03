@@ -109,6 +109,27 @@ export const upsertProjectCanvas = async (
   return created
 }
 
+export const listProjectMembers = async (projectId: string) => {
+  const rows = await db
+    .select({
+      member: schema.projectMember,
+      userId: schema.user.id,
+      userName: schema.user.name,
+      userImage: schema.user.image,
+    })
+    .from(schema.projectMember)
+    .innerJoin(schema.user, eq(schema.projectMember.userId, schema.user.id))
+    .where(eq(schema.projectMember.projectId, projectId))
+
+  return rows.map(({ member, userId, userName, userImage }) => ({
+    id: member.id,
+    projectId: member.projectId,
+    userId: member.userId,
+    role: member.role,
+    user: { id: userId, name: userName, image: userImage },
+  }))
+}
+
 export const createProject = async (
   data: {
     name: string

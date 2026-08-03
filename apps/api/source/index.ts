@@ -14,6 +14,7 @@ import { projectsRoutes } from './modules/projects/route'
 import { contactsRoutes } from './modules/contacts/route'
 import { invitesRoutes } from './modules/invites/route'
 import { usersRoutes } from './modules/users/route'
+import { tasksRoutes } from './modules/tasks/route'
 
 const app = Fastify({
   routerOptions: { ignoreTrailingSlash: true },
@@ -55,6 +56,7 @@ await app.register(invitesRoutes)
 await app.register(projectsRoutes)
 await app.register(contactsRoutes)
 await app.register(usersRoutes)
+await app.register(tasksRoutes)
 
 await app.listen({ port: env.PORT })
 console.log(`api listening on port ${env.PORT}`)

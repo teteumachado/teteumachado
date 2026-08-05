@@ -59,7 +59,7 @@ function ActionsHeader() {
 
 export const createColumns = (
   projectNameById: Map<string, string>,
-  options: { hideProjectColumn?: boolean } = {}
+  options: { hideProjectColumn?: boolean; editable?: boolean } = {}
 ): ColumnDef<ContactRow>[] => {
   const columns: ColumnDef<ContactRow>[] = [
     {
@@ -111,7 +111,10 @@ export const createColumns = (
         return <StatusBadge status={status} />
       },
     },
-    {
+  ]
+
+  if (options.editable !== false) {
+    columns.push({
       id: 'actions',
       header: () => <ActionsHeader />,
       cell: ({ row }) => (
@@ -120,8 +123,8 @@ export const createColumns = (
           <DeleteContactDialog contact={row.original} />
         </div>
       ),
-    },
-  ]
+    })
+  }
 
   if (!options.hideProjectColumn) {
     const projectColumn: ColumnDef<ContactRow> = {

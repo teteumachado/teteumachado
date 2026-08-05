@@ -20,7 +20,13 @@ const Excalidraw = dynamic(
 
 type SaveState = 'idle' | 'saving' | 'saved'
 
-export function CanvasTab({ projectId }: { projectId: string }) {
+export function CanvasTab({
+  projectId,
+  canEdit,
+}: {
+  projectId: string
+  canEdit: boolean
+}) {
   const t = useTranslations('dashboard.projects.detail')
   const { data, isLoading } = useProjectCanvas(projectId)
   const { mutate } = useUpdateProjectCanvas(projectId)
@@ -41,6 +47,7 @@ export function CanvasTab({ projectId }: { projectId: string }) {
     <div className="space-y-2">
       <div className="flex h-[70vh] items-center justify-center overflow-hidden rounded-lg border">
         <Excalidraw
+          viewModeEnabled={!canEdit}
           initialData={
             data?.scene?.elements
               ? ({ elements: data.scene.elements } as unknown as {

@@ -26,6 +26,7 @@ type KanbanBoardProps<T> = {
   getItemId: (item: T) => string
   onMoveItem: (itemId: string, columnId: string) => void
   renderCard: (item: T) => React.ReactNode
+  isItemDraggable?: (item: T) => boolean
 }
 
 export function KanbanBoard<T>({
@@ -33,6 +34,7 @@ export function KanbanBoard<T>({
   getItemId,
   onMoveItem,
   renderCard,
+  isItemDraggable,
 }: KanbanBoardProps<T>) {
   const [activeItem, setActiveItem] = useState<T | null>(null)
 
@@ -76,6 +78,7 @@ export function KanbanBoard<T>({
             column={column}
             getItemId={getItemId}
             renderCard={renderCard}
+            isItemDraggable={isItemDraggable}
           />
         ))}
       </div>
@@ -97,10 +100,12 @@ function KanbanColumn<T>({
   column,
   getItemId,
   renderCard,
+  isItemDraggable,
 }: {
   column: ColumnConfig<T>
   getItemId: (item: T) => string
   renderCard: (item: T) => React.ReactNode
+  isItemDraggable?: (item: T) => boolean
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
 
@@ -129,6 +134,7 @@ function KanbanColumn<T>({
               id={getItemId(item)}
               columnId={column.id}
               item={item}
+              disabled={!!isItemDraggable && !isItemDraggable(item)}
             >
               {renderCard(item)}
             </DraggableCard>
@@ -144,15 +150,18 @@ function DraggableCard<T>({
   columnId,
   item,
   children,
+  disabled,
 }: {
   id: string
   columnId: string
   item: T
   children: React.ReactNode
+  disabled?: boolean
 }) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
     id,
     data: { item, columnId },
+    disabled,
   })
 
   return (
@@ -162,6 +171,7 @@ function DraggableCard<T>({
       {...attributes}
       className={cn(
         'cursor-grab touch-none active:cursor-grabbing',
+        disabled && 'cursor-default',
         isDragging && 'opacity-0'
       )}
     >

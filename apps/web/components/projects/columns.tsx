@@ -18,6 +18,10 @@ export type ProjectRow = {
   updatedAt: string
   ownerId: string | null
   owner: { id: string; name: string; image: string | null } | null
+  role: 'owner' | 'admin' | 'editor' | 'viewer' | null
+  canEdit: boolean
+  canManage: boolean
+  canTransfer: boolean
 }
 
 function NameHeader({ column }: { column: Column<ProjectRow, unknown> }) {

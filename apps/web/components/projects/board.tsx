@@ -136,6 +136,7 @@ export const ProjectsBoard = () => {
         columns={grouped}
         getItemId={(project: ProjectRow) => project.id}
         onMoveItem={handleMoveItem}
+        isItemDraggable={(project: ProjectRow) => project.canEdit}
         renderCard={(project: ProjectRow) => <Card project={project} />}
       />
     </div>

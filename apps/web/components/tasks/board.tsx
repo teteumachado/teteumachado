@@ -32,12 +32,14 @@ type TasksBoardProps = {
   tasks: TaskRow[]
   showProject?: boolean
   onEditTask: (task: TaskRow) => void
+  canDrag?: boolean
 }
 
 export const TasksBoard = ({
   tasks,
   showProject = true,
   onEditTask,
+  canDrag = true,
 }: TasksBoardProps) => {
   const queryClient = useQueryClient()
   const { mutate } = useUpdateTask()
@@ -83,8 +85,14 @@ export const TasksBoard = ({
       columns={grouped}
       getItemId={(task: TaskRow) => task.id}
       onMoveItem={handleMoveItem}
+      isItemDraggable={canDrag ? undefined : () => false}
       renderCard={(task: TaskRow) => (
-        <Card task={task} showProject={showProject} onEdit={onEditTask} />
+        <Card
+          task={task}
+          showProject={showProject}
+          onEdit={onEditTask}
+          interactive={canDrag}
+        />
       )}
     />
   )
@@ -94,15 +102,17 @@ function Card({
   task,
   showProject,
   onEdit,
+  interactive,
 }: {
   task: TaskRow
   showProject: boolean
   onEdit: (task: TaskRow) => void
+  interactive?: boolean
 }) {
   return (
     <div
       className="rounded-md border bg-card p-3 text-sm shadow-xs"
-      onClick={() => onEdit(task)}
+      onClick={interactive ? () => onEdit(task) : undefined}
     >
       <div className="flex items-start justify-between gap-2">
         <span className="truncate font-medium">{task.title}</span>

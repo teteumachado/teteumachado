@@ -72,6 +72,10 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
     )
   if (!data) return null
 
+  const canEdit = data.canEdit
+  const canManage = data.canManage
+  const canTransfer = data.canTransfer
+
   const tabLabels: Record<TabId, string> = {
     overview: t('tabs.overview'),
     contacts: t('tabs.contacts'),
@@ -127,7 +131,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
             onBlur={saveName}
             className="h-9 max-w-md text-2xl font-heading font-medium"
           />
-        ) : (
+        ) : canEdit ? (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger
@@ -143,9 +147,12 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
               <TooltipContent>{t('renameHint')}</TooltipContent>
             </Tooltip>
           </TooltipProvider>
+        ) : (
+          <h1 className="font-heading text-2xl font-medium">{data.name}</h1>
         )}
         <Select
           value={data.status}
+          disabled={!canEdit}
           onValueChange={(value) => {
             if (value)
               mutate(
@@ -179,6 +186,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         </Select>
         <Select
           value={data.priority}
+          disabled={!canEdit}
           onValueChange={(value) => {
             if (value)
               mutate(
@@ -227,12 +235,27 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
           </button>
         ))}
       </div>
-      {tab === 'overview' && <OverviewTab project={data} />}
-      {tab === 'contacts' && <ProjectContacts projectId={projectId} />}
-      {tab === 'canvas' && <CanvasTab projectId={projectId} />}
-      {tab === 'tasks' && <TasksTab projectId={projectId} />}
+      {tab === 'overview' && (
+        <OverviewTab
+          project={data}
+          canEdit={canEdit}
+          canTransfer={canTransfer}
+        />
+      )}
+      {tab === 'contacts' && (
+        <ProjectContacts projectId={projectId} canEdit={canEdit} />
+      )}
+      {tab === 'canvas' && <CanvasTab projectId={projectId} canEdit={canEdit} />}
+      {tab === 'tasks' && (
+        <TasksTab projectId={projectId} canEdit={canEdit} />
+      )}
       {tab === 'team' && (
-        <TeamTab projectId={projectId} owner={data.owner ?? null} />
+        <TeamTab
+          projectId={projectId}
+          owner={data.owner ?? null}
+          canManage={canManage}
+          canTransfer={canTransfer}
+        />
       )}
     </div>
   )

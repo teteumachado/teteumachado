@@ -2,8 +2,6 @@
 
 import { useTranslations } from 'next-intl'
 
-import { authClient } from '@/lib/auth-client'
-import { useIsClient } from '@/lib/use-is-client'
 import { useProjectMembers } from '@/http/get-project-members'
 import { DataTable } from '@/components/settings/team/data-table'
 import { OwnerCell } from '@/components/projects/owner-cell'
@@ -14,19 +12,20 @@ import { OwnerSelect } from './team/owner-select'
 type TeamTabProps = {
   projectId: string
   owner: { id: string; name: string; image: string | null } | null
+  canManage: boolean
+  canTransfer: boolean
 }
 
-export function TeamTab({ projectId, owner }: TeamTabProps) {
+export function TeamTab({
+  projectId,
+  owner,
+  canManage,
+  canTransfer,
+}: TeamTabProps) {
   const t = useTranslations('dashboard.projects.detail.team')
-  const isClient = useIsClient()
-  const { data: session } = authClient.useSession()
   const { data, isLoading, isError, error } = useProjectMembers(projectId)
 
   const members = (Array.isArray(data) ? data : []) as MemberRow[]
-  const currentUserId = session?.user?.id
-  const currentMember = members.find((m) => m.userId === currentUserId)
-  const isOwner = isClient && !!owner && currentUserId === owner.id
-  const canManage = isClient && (isOwner || currentMember?.role === 'admin')
   const columns = useMemberColumns(projectId, canManage)
 
   if (isLoading)
@@ -43,7 +42,7 @@ export function TeamTab({ projectId, owner }: TeamTabProps) {
     <div className="max-w-3xl space-y-6">
       <div className="grid gap-1 text-sm">
         <p className="text-muted-foreground">{t('owner')}</p>
-        {isOwner && owner ? (
+        {canTransfer && owner ? (
           <OwnerSelect projectId={projectId} owner={owner} />
         ) : (
           <OwnerCell owner={owner} />

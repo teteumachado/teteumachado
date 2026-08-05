@@ -30,9 +30,11 @@ const COLUMNS: { id: ContactStatus; label: string }[] = [
 export const ContactsBoard = ({
   projectId,
   hideProjectFilter,
+  canEdit = true,
 }: {
   projectId?: string
   hideProjectFilter?: boolean
+  canEdit?: boolean
 } = {}) => {
   const t = useTranslations('dashboard.contacts')
   const queryClient = useQueryClient()
@@ -126,18 +128,22 @@ export const ContactsBoard = ({
           />
         )}
         <div className="flex-1" />
-        <ContactFormDialog
-          defaultProjectId={projectId}
-          disableProjectSelect={!!projectId}
-        />
+        {canEdit && (
+          <ContactFormDialog
+            defaultProjectId={projectId}
+            disableProjectSelect={!!projectId}
+          />
+        )}
       </div>
       <KanbanBoard
         columns={grouped}
         getItemId={(contact: ContactRow) => contact.id}
         onMoveItem={handleMoveItem}
+        isItemDraggable={canEdit ? undefined : () => false}
         renderCard={(contact: ContactRow) => (
           <Card
             contact={contact}
+            canEdit={canEdit}
             projectName={
               showProjectFilter && contact.projectId
                 ? projectNameById.get(contact.projectId)
@@ -153,18 +159,22 @@ export const ContactsBoard = ({
 function Card({
   contact,
   projectName,
+  canEdit,
 }: {
   contact: ContactRow
   projectName?: string
+  canEdit?: boolean
 }) {
   return (
     <div className="rounded-md border bg-card p-3 text-sm shadow-xs">
       <div className="flex items-start justify-between gap-2">
         <p className="truncate font-medium">{contact.name}</p>
-        <div className="flex shrink-0 items-center gap-1">
-          <ContactFormDialog contact={contact} />
-          <DeleteContactDialog contact={contact} />
-        </div>
+        {canEdit && (
+          <div className="flex shrink-0 items-center gap-1">
+            <ContactFormDialog contact={contact} />
+            <DeleteContactDialog contact={contact} />
+          </div>
+        )}
       </div>
       {projectName && (
         <div className="mt-1">

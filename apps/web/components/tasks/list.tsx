@@ -30,9 +30,10 @@ import type { TaskRow } from './types'
 
 type TasksViewProps = {
   projectId?: string
+  canEdit?: boolean
 }
 
-export const TasksView = ({ projectId }: TasksViewProps) => {
+export const TasksView = ({ projectId, canEdit = true }: TasksViewProps) => {
   const t = useTranslations('dashboard.tasks')
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -259,13 +260,15 @@ export const TasksView = ({ projectId }: TasksViewProps) => {
           </>
         )}
         <div className="flex-1" />
-        <TaskDialog projectId={projectId} />
+        {canEdit && <TaskDialog projectId={projectId} />}
       </div>
       {view === 'table' ? (
         <DataTable
           columns={columns}
           data={rows}
-          onRowClick={(row) => setEditingTask(row)}
+          onRowClick={
+            canEdit ? (row) => setEditingTask(row) : undefined
+          }
           noResultsText={t('noTasks')}
           previousText={t('previous')}
           nextText={t('next')}
@@ -274,7 +277,8 @@ export const TasksView = ({ projectId }: TasksViewProps) => {
         <TasksBoard
           tasks={rows}
           showProject={!projectId}
-          onEditTask={setEditingTask}
+          onEditTask={canEdit ? setEditingTask : () => {}}
+          canDrag={canEdit}
         />
       )}
     </div>

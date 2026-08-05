@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { IconTable, IconLayoutKanban } from '@tabler/icons-react'
 import { useRouter, usePathname } from '@/i18n/navigation'
-import { useContacts } from '@/http/get-contacts'
+import { useProjectContacts } from '@/http/get-project-contacts'
 import { createColumns, type ContactRow } from '@/components/contacts/columns'
 import { DataTable, type TanstackTable } from '@/components/contacts/data-table'
 import { ContactFormDialog } from '@/components/contacts/contact-form-dialog'
@@ -84,12 +84,18 @@ function StatusFilterSelect<TData>({
   )
 }
 
-export function ProjectContacts({ projectId }: { projectId: string }) {
+export function ProjectContacts({
+  projectId,
+  canEdit,
+}: {
+  projectId: string
+  canEdit: boolean
+}) {
   const t = useTranslations('dashboard.contacts')
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
-  const { data, isLoading, error, isError } = useContacts()
+  const { data, isLoading, error, isError } = useProjectContacts(projectId)
   const view = searchParams.get('view') ?? 'kanban'
 
   const setView = useCallback(
@@ -102,11 +108,8 @@ export function ProjectContacts({ projectId }: { projectId: string }) {
   )
 
   const rows = useMemo(
-    () =>
-      ((Array.isArray(data) ? data : []) as ContactRow[]).filter(
-        (row) => row.projectId === projectId
-      ),
-    [data, projectId]
+    () => ((Array.isArray(data) ? data : []) as ContactRow[]),
+    [data]
   )
 
   if (isLoading)
@@ -142,14 +145,19 @@ export function ProjectContacts({ projectId }: { projectId: string }) {
       </div>
       {view === 'table' ? (
         <DataTable
-          columns={createColumns(new Map(), { hideProjectColumn: true })}
+          columns={createColumns(new Map(), {
+            hideProjectColumn: true,
+            editable: canEdit,
+          })}
           data={rows}
           filterPlaceholder={t('filterByName')}
           toolbarActions={
-            <ContactFormDialog
-              defaultProjectId={projectId}
-              disableProjectSelect
-            />
+            canEdit ? (
+              <ContactFormDialog
+                defaultProjectId={projectId}
+                disableProjectSelect
+              />
+            ) : null
           }
           additionalFilters={(table) => (
             <StatusFilterSelect
@@ -163,7 +171,11 @@ export function ProjectContacts({ projectId }: { projectId: string }) {
           nextText={t('next')}
         />
       ) : (
-        <ContactsBoard projectId={projectId} hideProjectFilter />
+        <ContactsBoard
+          projectId={projectId}
+          hideProjectFilter
+          canEdit={canEdit}
+        />
       )}
     </div>
   )

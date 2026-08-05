@@ -1,5 +1,5 @@
 import { db, schema } from '@workspace/database'
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 
 const slugify = (name: string): string =>
   name
@@ -121,13 +121,188 @@ export const listProjectMembers = async (projectId: string) => {
     .innerJoin(schema.user, eq(schema.projectMember.userId, schema.user.id))
     .where(eq(schema.projectMember.projectId, projectId))
 
-  return rows.map(({ member, userId, userName, userImage }) => ({
-    id: member.id,
-    projectId: member.projectId,
-    userId: member.userId,
-    role: member.role,
-    user: { id: userId, name: userName, image: userImage },
-  }))
+  return rows.map(mapMemberRow)
+}
+
+const mapMemberRow = ({
+  member,
+  userId,
+  userName,
+  userImage,
+}: {
+  member: typeof schema.projectMember.$inferSelect
+  userId: string
+  userName: string
+  userImage: string | null
+}) => ({
+  id: member.id,
+  projectId: member.projectId,
+  userId: member.userId,
+  role: member.role,
+  user: { id: userId, name: userName, image: userImage },
+})
+
+export const getProjectMemberById = async (
+  projectId: string,
+  memberId: string,
+) => {
+  const rows = await db
+    .select({
+      member: schema.projectMember,
+      userId: schema.user.id,
+      userName: schema.user.name,
+      userImage: schema.user.image,
+    })
+    .from(schema.projectMember)
+    .innerJoin(schema.user, eq(schema.projectMember.userId, schema.user.id))
+    .where(
+      and(
+        eq(schema.projectMember.id, memberId),
+        eq(schema.projectMember.projectId, projectId),
+      ),
+    )
+
+  if (!rows[0]) return null
+
+  return mapMemberRow(rows[0])
+}
+
+export const addProjectMember = async (projectId: string, userId: string) => {
+  const [user] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.id, userId))
+
+  if (!user) throw new Error('User not found.')
+
+  const [existing] = await db
+    .select({ id: schema.projectMember.id })
+    .from(schema.projectMember)
+    .where(
+      and(
+        eq(schema.projectMember.projectId, projectId),
+        eq(schema.projectMember.userId, userId),
+      ),
+    )
+
+  if (existing) throw new Error('User is already a member of this project.')
+
+  const [member] = await db
+    .insert(schema.projectMember)
+    .values({
+      id: crypto.randomUUID(),
+      projectId,
+      userId,
+      role: 'viewer',
+    })
+    .returning()
+
+  if (!member) throw new Error('Failed to add member.')
+
+  const created = await getProjectMemberById(projectId, member.id)
+  if (!created) throw new Error('Failed to add member.')
+
+  return created
+}
+
+export const updateProjectMemberRole = async (
+  projectId: string,
+  memberId: string,
+  role: 'owner' | 'admin' | 'editor' | 'viewer',
+) => {
+  const existing = await getProjectMemberById(projectId, memberId)
+  if (!existing) return null
+
+  if (existing.role === 'owner') {
+    throw new Error(
+      'Cannot change the owner role. Transfer ownership instead.',
+    )
+  }
+
+  if (role === 'owner') {
+    throw new Error('Use the ownership transfer to assign the owner role.')
+  }
+
+  const [member] = await db
+    .update(schema.projectMember)
+    .set({ role })
+    .where(eq(schema.projectMember.id, memberId))
+    .returning()
+
+  if (!member) return null
+
+  return getProjectMemberById(projectId, member.id)
+}
+
+export const removeProjectMember = async (
+  projectId: string,
+  memberId: string,
+) => {
+  const existing = await getProjectMemberById(projectId, memberId)
+  if (!existing) return null
+
+  if (existing.role === 'owner') {
+    throw new Error(
+      'Cannot remove the project owner. Transfer ownership instead.',
+    )
+  }
+
+  const [deleted] = await db
+    .delete(schema.projectMember)
+    .where(eq(schema.projectMember.id, memberId))
+    .returning({ id: schema.projectMember.id })
+
+  return deleted ?? null
+}
+
+export const transferProjectOwnership = async (
+  projectId: string,
+  newOwnerId: string,
+) => {
+  const [project] = await db
+    .select()
+    .from(schema.project)
+    .where(eq(schema.project.id, projectId))
+
+  if (!project) return null
+
+  const [targetMember] = await db
+    .select()
+    .from(schema.projectMember)
+    .where(
+      and(
+        eq(schema.projectMember.projectId, projectId),
+        eq(schema.projectMember.userId, newOwnerId),
+      ),
+    )
+
+  if (!targetMember) throw new Error('New owner must be a project member.')
+
+  await db.transaction(async (tx) => {
+    if (project.ownerId) {
+      await tx
+        .update(schema.projectMember)
+        .set({ role: 'admin' })
+        .where(
+          and(
+            eq(schema.projectMember.projectId, projectId),
+            eq(schema.projectMember.userId, project.ownerId),
+          ),
+        )
+    }
+
+    await tx
+      .update(schema.projectMember)
+      .set({ role: 'owner' })
+      .where(eq(schema.projectMember.id, targetMember.id))
+
+    await tx
+      .update(schema.project)
+      .set({ ownerId: newOwnerId })
+      .where(eq(schema.project.id, projectId))
+  })
+
+  return getProjectById(projectId)
 }
 
 export const createProject = async (

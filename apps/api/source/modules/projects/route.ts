@@ -4,14 +4,19 @@ import { auth } from '@workspace/auth'
 import { z } from 'zod'
 
 import {
+  createProjectMemberSchema,
   createProjectSchema,
   projectCanvasSchema,
   projectDetailResponseSchema,
+  projectMemberParamsSchema,
+  projectMemberResponseSchema,
   projectMembersListResponseSchema,
   projectParamsSchema,
   projectResponseSchema,
   tasksListResponseSchema,
   updateProjectCanvasSchema,
+  updateProjectMemberRoleSchema,
+  updateProjectOwnerSchema,
   updateProjectSchema,
 } from '@workspace/transactional/schemas'
 import * as service from './service'
@@ -24,6 +29,13 @@ const unauthorizedResponse = z.object({
 const notFoundResponse = z.object({
   message: z.string(),
 })
+
+const badRequestResponse = z.object({
+  message: z.string(),
+})
+
+const toMessage = (err: unknown) =>
+  err instanceof Error ? err.message : 'Bad request.'
 
 export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
   app.route({
@@ -196,6 +208,172 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       }
 
       return service.listProjectMembers(request.params.id)
+    },
+  })
+
+  app.route({
+    method: 'POST',
+    url: '/projects/:id/members',
+    schema: {
+      params: projectParamsSchema,
+      body: createProjectMemberSchema,
+      response: {
+        201: projectMemberResponseSchema,
+        400: badRequestResponse,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      try {
+        const member = await service.addProjectMember(
+          request.params.id,
+          request.body.userId,
+        )
+        return reply.status(201).send(member)
+      } catch (err) {
+        return reply.status(400).send({ message: toMessage(err) })
+      }
+    },
+  })
+
+  app.route({
+    method: 'PATCH',
+    url: '/projects/:id/members/:memberId',
+    schema: {
+      params: projectMemberParamsSchema,
+      body: updateProjectMemberRoleSchema,
+      response: {
+        200: projectMemberResponseSchema,
+        400: badRequestResponse,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      try {
+        const member = await service.updateProjectMemberRole(
+          request.params.id,
+          request.params.memberId,
+          request.body.role,
+        )
+
+        if (!member) {
+          return reply.status(404).send({ message: 'Member not found.' })
+        }
+
+        return member
+      } catch (err) {
+        return reply.status(400).send({ message: toMessage(err) })
+      }
+    },
+  })
+
+  app.route({
+    method: 'DELETE',
+    url: '/projects/:id/members/:memberId',
+    schema: {
+      params: projectMemberParamsSchema,
+      response: {
+        204: z.void(),
+        400: badRequestResponse,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const project = await service.getProjectById(request.params.id)
+      if (!project) {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      try {
+        const deleted = await service.removeProjectMember(
+          request.params.id,
+          request.params.memberId,
+        )
+
+        if (!deleted) {
+          return reply.status(404).send({ message: 'Member not found.' })
+        }
+
+        return reply.status(204).send()
+      } catch (err) {
+        return reply.status(400).send({ message: toMessage(err) })
+      }
+    },
+  })
+
+  app.route({
+    method: 'PUT',
+    url: '/projects/:id/owner',
+    schema: {
+      params: projectParamsSchema,
+      body: updateProjectOwnerSchema,
+      response: {
+        200: projectResponseSchema,
+        400: badRequestResponse,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      try {
+        const project = await service.transferProjectOwnership(
+          request.params.id,
+          request.body.ownerId,
+        )
+
+        if (!project) {
+          return reply.status(404).send({ message: 'Project not found.' })
+        }
+
+        return project
+      } catch (err) {
+        return reply.status(400).send({ message: toMessage(err) })
+      }
     },
   })
 

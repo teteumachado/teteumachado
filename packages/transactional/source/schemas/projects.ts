@@ -10,6 +10,13 @@ export const ownerSchema = z.object({
   image: z.string().nullable(),
 })
 
+export const projectMemberRoleSchema = z.enum([
+  'owner',
+  'admin',
+  'editor',
+  'viewer',
+])
+
 export const projectResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -21,6 +28,10 @@ export const projectResponseSchema = z.object({
   updatedAt: z.union([z.string(), z.date()]),
   ownerId: z.string().nullable(),
   owner: ownerSchema.nullable().optional(),
+  role: projectMemberRoleSchema.nullable(),
+  canEdit: z.boolean(),
+  canManage: z.boolean(),
+  canTransfer: z.boolean(),
 })
 
 export const createProjectSchema = z.object({
@@ -60,13 +71,6 @@ export const updateProjectCanvasSchema = z.object({
 })
 
 export const projectsListResponseSchema = z.array(projectResponseSchema)
-
-export const projectMemberRoleSchema = z.enum([
-  'owner',
-  'admin',
-  'editor',
-  'viewer',
-])
 
 export const projectMemberResponseSchema = z.object({
   id: z.string(),

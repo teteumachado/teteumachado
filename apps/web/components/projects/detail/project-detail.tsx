@@ -28,13 +28,14 @@ import { OverviewTab } from './overview-tab'
 import { ProjectContacts } from './project-contacts'
 import { CanvasTab } from './canvas-tab'
 import { TasksTab } from './tasks-tab'
+import { TeamTab } from './team-tab'
 
-type TabId = 'overview' | 'contacts' | 'canvas' | 'tasks'
+type TabId = 'overview' | 'contacts' | 'canvas' | 'tasks' | 'team'
 
 type ProjectStatus = keyof typeof STATUS_LABEL
 type ProjectPriority = keyof typeof PRIORITY_LABEL
 
-const TABS: TabId[] = ['overview', 'contacts', 'canvas', 'tasks']
+const TABS: TabId[] = ['overview', 'contacts', 'canvas', 'tasks', 'team']
 
 export function ProjectDetail({ projectId }: { projectId: string }) {
   const t = useTranslations('dashboard.projects.detail')
@@ -76,6 +77,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
     contacts: t('tabs.contacts'),
     canvas: t('tabs.canvas'),
     tasks: t('tabs.tasks'),
+    team: t('tabs.team'),
   }
 
   const startEditName = () => {
@@ -229,6 +231,9 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       {tab === 'contacts' && <ProjectContacts projectId={projectId} />}
       {tab === 'canvas' && <CanvasTab projectId={projectId} />}
       {tab === 'tasks' && <TasksTab projectId={projectId} />}
+      {tab === 'team' && (
+        <TeamTab projectId={projectId} owner={data.owner ?? null} />
+      )}
     </div>
   )
 }

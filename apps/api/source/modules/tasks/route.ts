@@ -12,12 +12,17 @@ import {
   updateTaskSchema,
 } from '@workspace/transactional/schemas'
 import * as service from './service'
+import { requireProjectRole } from '../projects/permissions'
 
 const unauthorizedResponse = z.object({
   message: z.string(),
 })
 
 const notFoundResponse = z.object({
+  message: z.string(),
+})
+
+const forbiddenResponse = z.object({
   message: z.string(),
 })
 
@@ -45,7 +50,11 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      return service.listTasks(request.query)
+      return service.listTasks(
+        request.query,
+        session.user.id,
+        session.user.systemRole,
+      )
     },
   })
 
@@ -58,6 +67,8 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
         201: taskResponseSchema,
         400: badRequestResponse,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
+        404: notFoundResponse,
       },
     },
     handler: async (request, reply) => {
@@ -69,7 +80,22 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const { assigneeId, projectId } = request.body
+      const { projectId } = request.body
+      const { access } = await requireProjectRole(
+        projectId,
+        session.user.id,
+        session.user.systemRole,
+        'editor',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
+      }
+
+      const { assigneeId } = request.body
       if (assigneeId) {
         const isMember = await service.isProjectMember(projectId, assigneeId)
         if (!isMember) {
@@ -94,6 +120,7 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
         200: taskResponseSchema,
         400: badRequestResponse,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -109,6 +136,20 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
       const existing = await service.getTaskById(request.params.id)
       if (!existing) {
         return reply.status(404).send({ message: 'Task not found.' })
+      }
+
+      const { access } = await requireProjectRole(
+        existing.projectId,
+        session.user.id,
+        session.user.systemRole,
+        'editor',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Task not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
       }
 
       const { assigneeId } = request.body
@@ -141,6 +182,7 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
       response: {
         204: z.void(),
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -151,6 +193,25 @@ export const tasksRoutes: FastifyPluginAsyncZod = async (app) => {
 
       if (!session) {
         return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const existing = await service.getTaskById(request.params.id)
+      if (!existing) {
+        return reply.status(404).send({ message: 'Task not found.' })
+      }
+
+      const { access } = await requireProjectRole(
+        existing.projectId,
+        session.user.id,
+        session.user.systemRole,
+        'editor',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Task not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
       }
 
       const deleted = await service.deleteTask(request.params.id)

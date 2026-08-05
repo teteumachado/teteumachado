@@ -4,6 +4,7 @@ import { auth } from '@workspace/auth'
 import { z } from 'zod'
 
 import {
+  contactsListResponseSchema,
   createProjectMemberSchema,
   createProjectSchema,
   projectCanvasSchema,
@@ -20,6 +21,7 @@ import {
   updateProjectSchema,
 } from '@workspace/transactional/schemas'
 import * as service from './service'
+import { getProjectRole, requireProjectRole } from './permissions'
 import * as tasksService from '../tasks/service'
 
 const unauthorizedResponse = z.object({
@@ -27,6 +29,10 @@ const unauthorizedResponse = z.object({
 })
 
 const notFoundResponse = z.object({
+  message: z.string(),
+})
+
+const forbiddenResponse = z.object({
   message: z.string(),
 })
 
@@ -56,8 +62,10 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const projects = await service.listAllProjects()
-      return projects
+      return service.listAllProjects(
+        session.user.id,
+        session.user.systemRole,
+      )
     },
   })
 
@@ -85,7 +93,9 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         session.user.id,
       )
 
-      return reply.status(201).send(project)
+      return reply
+        .status(201)
+        .send(service.enrichProject(project, 'owner', session.user.systemRole))
     },
   })
 
@@ -98,6 +108,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       response: {
         200: projectResponseSchema,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -110,6 +121,20 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
+      const { access, role } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'editor',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
+      }
+
       const project = await service.updateProject(
         request.params.id,
         request.body,
@@ -119,7 +144,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(404).send({ message: 'Project not found.' })
       }
 
-      return project
+      return service.enrichProject(project, role, session.user.systemRole)
     },
   })
 
@@ -143,13 +168,24 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
+      const { access, role } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'viewer',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
       const project = await service.getProjectById(request.params.id)
 
       if (!project) {
         return reply.status(404).send({ message: 'Project not found.' })
       }
 
-      return project
+      return service.enrichProject(project, role, session.user.systemRole)
     },
   })
 
@@ -173,12 +209,57 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.getProjectById(request.params.id)
-      if (!project) {
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'viewer',
+      )
+
+      if (access === 'none') {
         return reply.status(404).send({ message: 'Project not found.' })
       }
 
-      return tasksService.listTasks({ projectId: request.params.id })
+      return tasksService.listTasks(
+        { projectId: request.params.id },
+        session.user.id,
+        session.user.systemRole,
+      )
+    },
+  })
+
+  app.route({
+    method: 'GET',
+    url: '/projects/:id/contacts',
+    schema: {
+      params: projectParamsSchema,
+      response: {
+        200: contactsListResponseSchema,
+        401: unauthorizedResponse,
+        404: notFoundResponse,
+      },
+    },
+    handler: async (request, reply) => {
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(request.headers),
+      })
+
+      if (!session) {
+        return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'viewer',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+
+      return service.listProjectContacts(request.params.id)
     },
   })
 
@@ -202,8 +283,14 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.getProjectById(request.params.id)
-      if (!project) {
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'viewer',
+      )
+
+      if (access === 'none') {
         return reply.status(404).send({ message: 'Project not found.' })
       }
 
@@ -221,6 +308,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         201: projectMemberResponseSchema,
         400: badRequestResponse,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -233,9 +321,18 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.getProjectById(request.params.id)
-      if (!project) {
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'admin',
+      )
+
+      if (access === 'none') {
         return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
       }
 
       try {
@@ -260,6 +357,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         200: projectMemberResponseSchema,
         400: badRequestResponse,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -272,9 +370,18 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.getProjectById(request.params.id)
-      if (!project) {
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'admin',
+      )
+
+      if (access === 'none') {
         return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
       }
 
       try {
@@ -304,6 +411,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         204: z.void(),
         400: badRequestResponse,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -316,9 +424,18 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.getProjectById(request.params.id)
-      if (!project) {
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'admin',
+      )
+
+      if (access === 'none') {
         return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
       }
 
       try {
@@ -348,6 +465,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         200: projectResponseSchema,
         400: badRequestResponse,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -360,6 +478,20 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'owner',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
+      }
+
       try {
         const project = await service.transferProjectOwnership(
           request.params.id,
@@ -370,7 +502,12 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
           return reply.status(404).send({ message: 'Project not found.' })
         }
 
-        return project
+        const role = await getProjectRole(
+          request.params.id,
+          session.user.id,
+        )
+
+        return service.enrichProject(project, role, session.user.systemRole)
       } catch (err) {
         return reply.status(400).send({ message: toMessage(err) })
       }
@@ -385,6 +522,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       response: {
         200: projectCanvasSchema.nullable(),
         401: unauthorizedResponse,
+        404: notFoundResponse,
       },
     },
     handler: async (request, reply) => {
@@ -394,6 +532,17 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
 
       if (!session) {
         return reply.status(401).send({ message: 'Unauthorized' })
+      }
+
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'viewer',
+      )
+
+      if (access === 'none') {
+        return reply.status(404).send({ message: 'Project not found.' })
       }
 
       return service.getProjectCanvas(request.params.id)
@@ -409,6 +558,7 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
       response: {
         200: projectCanvasSchema,
         401: unauthorizedResponse,
+        403: forbiddenResponse,
         404: notFoundResponse,
       },
     },
@@ -421,10 +571,18 @@ export const projectsRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.status(401).send({ message: 'Unauthorized' })
       }
 
-      const project = await service.getProjectById(request.params.id)
+      const { access } = await requireProjectRole(
+        request.params.id,
+        session.user.id,
+        session.user.systemRole,
+        'editor',
+      )
 
-      if (!project) {
+      if (access === 'none') {
         return reply.status(404).send({ message: 'Project not found.' })
+      }
+      if (access === 'forbidden') {
+        return reply.status(403).send({ message: 'Forbidden.' })
       }
 
       return service.upsertProjectCanvas(request.params.id, request.body.scene)

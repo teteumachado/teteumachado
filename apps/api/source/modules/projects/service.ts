@@ -1,30 +1,70 @@
 import { db, schema } from '@workspace/database'
 import { and, desc, eq } from 'drizzle-orm'
 
+import { effectiveRole, isSystemBypass, type ProjectRole } from './permissions'
+
 const slugify = (name: string): string =>
   name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-export const listAllProjects = async () => {
-  const rows = await db
-    .select({
-      project: schema.project,
-      ownerId: schema.user.id,
-      ownerName: schema.user.name,
-      ownerImage: schema.user.image,
-    })
-    .from(schema.project)
-    .leftJoin(schema.user, eq(schema.project.ownerId, schema.user.id))
-    .orderBy(desc(schema.project.createdAt))
+export const enrichProject = <T extends Record<string, unknown>>(
+  project: T,
+  role: ProjectRole | null,
+  systemRole: string | null | undefined,
+) => ({
+  ...project,
+  role,
+  ...effectiveRole(role, systemRole),
+})
 
-  return rows.map(({ project, ownerId, ownerName, ownerImage }) => ({
-    ...project,
-    owner: ownerId && ownerName
-      ? { id: ownerId, name: ownerName, image: ownerImage }
-      : null,
-  }))
+export const listAllProjects = async (
+  userId: string,
+  systemRole: string | null | undefined,
+) => {
+  const bypass = isSystemBypass(systemRole)
+
+  const base = {
+    project: schema.project,
+    ownerId: schema.user.id,
+    ownerName: schema.user.name,
+    ownerImage: schema.user.image,
+  } as const
+
+  const rows = bypass
+    ? await db
+        .select(base)
+        .from(schema.project)
+        .leftJoin(schema.user, eq(schema.project.ownerId, schema.user.id))
+        .orderBy(desc(schema.project.createdAt))
+    : await db
+        .select({ ...base, role: schema.projectMember.role })
+        .from(schema.project)
+        .innerJoin(
+          schema.projectMember,
+          and(
+            eq(schema.projectMember.projectId, schema.project.id),
+            eq(schema.projectMember.userId, userId),
+          ),
+        )
+        .leftJoin(schema.user, eq(schema.project.ownerId, schema.user.id))
+        .orderBy(desc(schema.project.createdAt))
+
+  return rows.map(({ project, ownerId, ownerName, ownerImage, ...rest }) => {
+    const role = bypass ? null : ((rest as { role?: ProjectRole }).role ?? null)
+
+    return enrichProject(
+      {
+        ...project,
+        owner: ownerId && ownerName
+          ? { id: ownerId, name: ownerName, image: ownerImage }
+          : null,
+      },
+      role,
+      systemRole,
+    )
+  })
 }
 
 export const updateProject = async (
@@ -74,6 +114,14 @@ export const getProjectById = async (id: string) => {
       : null,
     contacts,
   }
+}
+
+export const listProjectContacts = async (projectId: string) => {
+  return db
+    .select()
+    .from(schema.contact)
+    .where(eq(schema.contact.projectId, projectId))
+    .orderBy(desc(schema.contact.createdAt))
 }
 
 export const getProjectCanvas = async (projectId: string) => {

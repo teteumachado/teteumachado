@@ -49,6 +49,28 @@ export const createContact = async (
   return contact
 }
 
+export const getContactById = async (id: string) => {
+  const [contact] = await db
+    .select()
+    .from(schema.contact)
+    .where(eq(schema.contact.id, id))
+
+  return contact ?? null
+}
+
+export const updateProjectContact = async (
+  id: string,
+  data: UpdateContactData,
+) => {
+  const [contact] = await db
+    .update(schema.contact)
+    .set(data)
+    .where(eq(schema.contact.id, id))
+    .returning()
+
+  return contact ?? null
+}
+
 export const updateContact = async (
   id: string,
   ownerId: string,
@@ -61,6 +83,15 @@ export const updateContact = async (
       and(eq(schema.contact.id, id), eq(schema.contact.ownerId, ownerId))
     )
     .returning()
+
+  return contact ?? null
+}
+
+export const deleteProjectContact = async (id: string) => {
+  const [contact] = await db
+    .delete(schema.contact)
+    .where(eq(schema.contact.id, id))
+    .returning({ id: schema.contact.id })
 
   return contact ?? null
 }

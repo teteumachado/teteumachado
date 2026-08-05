@@ -1,6 +1,8 @@
 import { db, schema } from '@workspace/database'
 import { and, desc, eq, type SQL } from 'drizzle-orm'
 
+import { isSystemBypass } from '../projects/permissions'
+
 type TaskStatus = 'backlog' | 'todo' | 'in_progress' | 'done' | 'canceled'
 type TaskPriority = 'urgent' | 'high' | 'medium' | 'low'
 type TaskType = 'bug' | 'feature' | 'improvement' | 'task' | 'chore'
@@ -62,7 +64,11 @@ const mapRow = (row: TaskRow) => ({
       : undefined,
 })
 
-export const listTasks = async (filters: TaskFilters) => {
+export const listTasks = async (
+  filters: TaskFilters,
+  userId?: string,
+  systemRole?: string | null,
+) => {
   const conditions: SQL[] = []
   if (filters.projectId)
     conditions.push(eq(schema.task.projectId, filters.projectId))
@@ -73,11 +79,23 @@ export const listTasks = async (filters: TaskFilters) => {
   if (filters.priority)
     conditions.push(eq(schema.task.priority, filters.priority))
 
-  const rows = await db
+  let query = db
     .select(withAssigneeAndProject)
     .from(schema.task)
     .leftJoin(schema.user, eq(schema.task.assigneeId, schema.user.id))
     .innerJoin(schema.project, eq(schema.task.projectId, schema.project.id))
+
+  if (userId && !isSystemBypass(systemRole)) {
+    query = query.innerJoin(
+      schema.projectMember,
+      and(
+        eq(schema.projectMember.projectId, schema.task.projectId),
+        eq(schema.projectMember.userId, userId),
+      ),
+    )
+  }
+
+  const rows = await query
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(schema.task.createdAt))
 

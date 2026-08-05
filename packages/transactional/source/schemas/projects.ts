@@ -61,14 +61,38 @@ export const updateProjectCanvasSchema = z.object({
 
 export const projectsListResponseSchema = z.array(projectResponseSchema)
 
+export const projectMemberRoleSchema = z.enum([
+  'owner',
+  'admin',
+  'editor',
+  'viewer',
+])
+
 export const projectMemberResponseSchema = z.object({
   id: z.string(),
   projectId: z.string(),
   userId: z.string(),
-  role: z.enum(['owner', 'admin', 'editor', 'viewer']),
+  role: projectMemberRoleSchema,
   user: ownerSchema,
 })
 
 export const projectMembersListResponseSchema = z.array(
   projectMemberResponseSchema
 )
+
+export const createProjectMemberSchema = z.object({
+  userId: z.string(),
+})
+
+export const updateProjectMemberRoleSchema = z.object({
+  role: projectMemberRoleSchema,
+})
+
+export const projectMemberParamsSchema = z.object({
+  id: z.string(),
+  memberId: z.string(),
+})
+
+export const updateProjectOwnerSchema = z.object({
+  ownerId: z.string(),
+})

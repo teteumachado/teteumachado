@@ -7,6 +7,9 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod'
+import { fileURLToPath } from 'node:url'
+import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { db } from '@workspace/database'
 import { env } from '@config'
 import { authPlugin } from './plugins/auth'
 import { rateLimitPlugin } from './plugins/rate-limit'
@@ -58,5 +61,13 @@ await app.register(contactsRoutes)
 await app.register(usersRoutes)
 await app.register(tasksRoutes)
 
-await app.listen({ port: env.PORT })
+const migrationsFolder = fileURLToPath(
+  new URL('../../../drizzle', import.meta.url)
+)
+
+await db.$client.query('SELECT 1')
+
+await migrate(db, { migrationsFolder })
+
+await app.listen({ port: env.PORT, host: '0.0.0.0' })
 console.log(`api listening on port ${env.PORT}`)

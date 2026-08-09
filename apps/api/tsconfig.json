@@ -11,5 +11,6 @@
       "@/*": ["./source/*"],
       "@config": ["./source/lib/config.ts"]
     }
-  }
+  },
+  "exclude": ["dist", "tsup.config.ts"]
 }

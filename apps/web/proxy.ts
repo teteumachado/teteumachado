@@ -29,6 +29,14 @@ function getDashboardPath(locale: string) {
 }
 
 function clearAuthCookies(response: NextResponse) {
+  response.cookies.set('__Secure-better-auth.session_token', '', {
+    maxAge: 0,
+    path: '/',
+  })
+  response.cookies.set('__Secure-better-auth.session_data', '', {
+    maxAge: 0,
+    path: '/',
+  })
   response.cookies.set('better-auth.session_token', '', {
     maxAge: 0,
     path: '/',
@@ -42,7 +50,9 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const { locale, path } = getLocaleAndPath(pathname)
   const cookieHeader = request.headers.get('cookie') ?? ''
-  const sessionCookie = request.cookies.get('better-auth.session_token')?.value
+  const sessionCookie =
+    request.cookies.get('__Secure-better-auth.session_token')?.value ??
+    request.cookies.get('better-auth.session_token')?.value
 
   const isDashboard = path.startsWith('/dashboard')
   const isLogin = path === '/login'

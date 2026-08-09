@@ -7,6 +7,10 @@ const trustedOrigins = process.env.BETTER_AUTH_TRUSTED_ORIGINS
   ? process.env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map((s) => s.trim())
   : ['http://localhost:3000']
 
+const appUrl = process.env.PUBLIC_APP_URL ?? 'http://localhost:3000'
+const appHost = new URL(appUrl).hostname
+const isSecure = appUrl.startsWith('https')
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg' }),
   basePath: '/auth',
@@ -22,6 +26,13 @@ export const auth = betterAuth({
     },
   },
   trustedOrigins,
+  advanced: {
+    useSecureCookies: isSecure,
+    crossSubDomainCookies:
+      appHost === 'localhost' || appHost === '127.0.0.1'
+        ? { enabled: true, domain: 'localhost' }
+        : { enabled: true, domain: `.${appHost}` },
+  },
   databaseHooks: {
     user: {
       create: {

@@ -5,8 +5,8 @@
 I build products that help someone from time to time.
 
 - ⚙️ Daily use: `.ts`, `.tsx`, `.json`
-- 🌱 Learning about artificial inteligence
-- 👨‍💻 Current project: [teteumachado](https://matheusmachado.xyz) — personal portfolio and blog
+- 🌱 Learning about artificial inteligence and machine learning
+- 👨‍💻 Current project: rm4
 
 ### 🛠️ Skills
 
@@ -28,8 +28,3 @@ I build products that help someone from time to time.
 [![X](https://img.shields.io/badge/X-teteurocha28-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/teteurocha28)
 [![Website](https://img.shields.io/badge/Website-matheusmachado.xyz-000000?style=for-the-badge&logo=globe&logoColor=white)](https://matheusmachado.xyz)
 
-### 📝 Latest Blog Posts
-
-- [**TrueSkill — O que aprendi tentando entender como jogos ranqueiam jogadores**](https://matheusmachado.xyz/blog/trueskill-ranking-algorithm-marketing) — Jul 16, 2026
-
-[Read more on the blog →](https://matheusmachado.xyz/blog)
